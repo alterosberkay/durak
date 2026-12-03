@@ -5,6 +5,9 @@
 #  - Anahtarı (iki noktadan önceki kelimeyi) değiştirme, silme.
 #  - Bir yazıyı boş bırakırsan sitedeki eski hali görünür.
 #  - *böyle* yazarsan eğik, **böyle** yazarsan kalın olur.
+#  - Bir yazıyı alt alta birkaç satır yapmak için: ilk satırı anahtarın yanına yaz, devamını
+#    hemen altındaki satırlara yaz. Araya boş satır koyma; boş satır o yazıyı bitirir.
+#    (Örnek: en alttaki alt_yazi.)
 #  - # ile başlayan satırlar açıklamadır, siteye çıkmaz.
 #  - Kaydedince (Commit changes) site 1-2 dakikada güncellenir.
 
@@ -60,4 +63,8 @@ tanitim_ipucu: En önemli ipucu: aynı numaralı otobüs iki yönde de geçer. B
 tanitim_buton: Anladım, Başlayalım!
 
 # Sayfanın en altındaki küçük açıklama
-alt_yazi: Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir. Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir. Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur. Kaynak: ulasim.denizli.bel.tr. Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.
+alt_yazi: Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir.
+Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir.
+Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur.
+Kaynak: ulasim.denizli.bel.tr.
+Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.

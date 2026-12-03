@@ -623,9 +623,17 @@ if(S.from.kind==='here'&&navigator.permissions&&navigator.permissions.query){nav
 /* metinler.txt: ekrandaki yazılar bu dosyadan gelir (GitHub'da düzenlenir) */
 function fmtText(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')}
 function applyTexts(src){
-  const map={};
-  for(const raw of src.split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;const i=line.indexOf(':');if(i<1)continue;const k=line.slice(0,i).trim(),v=line.slice(i+1).trim();if(v)map[k]=v}
-  document.querySelectorAll('[data-t]').forEach(el=>{const v=map[el.dataset.t];if(v)el.innerHTML=fmtText(v)});
+  /* "anahtar: yazı" yeni bir yazı başlatır; altındaki satırlar (boş satıra ya da # satırına kadar) aynı yazının alt satırlarıdır */
+  const keys=new Set([...document.querySelectorAll('[data-t]')].map(el=>el.dataset.t));
+  const map={};let cur=null;
+  for(const raw of src.split(/\r?\n/)){
+    const line=raw.trim();
+    if(!line||line.startsWith('#')){cur=null;continue}
+    const i=line.indexOf(':');const k=i>0?line.slice(0,i).trim():'';
+    if(keys.has(k)){cur=k;map[k]=line.slice(i+1).trim();continue}
+    if(cur)map[cur]=(map[cur]?map[cur]+'\n':'')+line;
+  }
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=map[el.dataset.t];if(v)el.innerHTML=fmtText(v).replace(/\n/g,'<br>')});
   if(map.baslik)document.title=map.baslik.replace(/\*/g,'')+' · Denizli Durak';
 }
 fetch('metinler.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{applyTexts(t);try{localStorage.setItem('dd_texts',t)}catch(e){}}).catch(()=>{try{const t=localStorage.getItem('dd_texts');if(t)applyTexts(t)}catch(e){}});

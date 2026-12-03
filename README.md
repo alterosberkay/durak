@@ -15,7 +15,7 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 3. Sağ üstte **Commit changes…** → tekrar **Commit changes**.
 4. 1-2 dakika sonra site güncellenir (telefonda sayfayı kapatıp aç).
 
-`*eğik*`, `**kalın**` yazılabilir. Bir satır boş bırakılırsa sitedeki eski yazı görünür.
+`*eğik*`, `**kalın**` yazılabilir. Bir yazıyı alt alta birkaç satır yapmak için devam satırları anahtarın hemen altına, araya boş satır koymadan yazılır (boş satır yazıyı bitirir). Bir satır boş bırakılırsa sitedeki eski yazı görünür.
 
 ## Nasıl çalışır
 
