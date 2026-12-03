@@ -1,0 +1,63 @@
+# Denizli Durak · ekrandaki yazılar
+#
+# Nasıl düzenlenir:
+#  - Her satır  anahtar: yazı  biçimindedir. Sadece iki noktadan SONRAKİ kısmı değiştir.
+#  - Anahtarı (iki noktadan önceki kelimeyi) değiştirme, silme.
+#  - Bir yazıyı boş bırakırsan sitedeki eski hali görünür.
+#  - *böyle* yazarsan eğik, **böyle** yazarsan kalın olur.
+#  - # ile başlayan satırlar açıklamadır, siteye çıkmaz.
+#  - Kaydedince (Commit changes) site 1-2 dakikada güncellenir.
+
+# Sayfanın en üstündeki büyük başlık
+baslik: Nasıl giderim?
+
+# Nereye gideceğini seç butonunun altındaki silik satır
+imza: 2026 || designed by alteros, tüm hakları karıma aittir.
+
+# Kayıtlı yerler bölümünün başlığı
+kayitli_baslik: Kayıtlı yerler
+
+# Açılış penceresi: başlık
+tanitim_baslik: Nasıl kullanılır?
+
+# Açılış penceresi: başlığın altındaki cümle
+tanitim_giris: Denizli'de hangi otobüse, hangi duraktan binileceğini bulmak için. Kısaca:
+
+# Açılış penceresi: 1. adımın başlığı
+adim1_baslik: Nereden ve Nereye'yi seç
+
+# Açılış penceresi: 1. adımın açıklaması
+adim1_metin: Kutuya dokun: *Konumum*, kayıtlı yerler, son aramalar ve *Listeden seç* (mahalleler, hastaneler, okullar, AVM'ler…) çıkar. Listede yoksa yaz; Denizli'deki yerler ada göre bulunur (ör. “mackbear”). ⇅ ile iki ucu yer değiştirirsin.
+
+# Açılış penceresi: 2. adımın başlığı
+adim2_baslik: Zamanı seç
+
+# Açılış penceresi: 2. adımın açıklaması
+adim2_metin: *Şimdi*, belli bir saatte *Kalkış* ya da belli bir saatte *Varış*.
+
+# Açılış penceresi: 3. adımın başlığı
+adim3_baslik: Hazır rotalarda cevap burada
+
+# Açılış penceresi: 3. adımın açıklaması
+adim3_metin: Hasan Tekin Ada Lisesi durağı ile Forum Çamlık, Otogar ve Nüfus Müdürlüğü arasında hangi hat, otobüsün alnında ne yazması gerektiği, hangi taraftan binileceği, nerede inileceği ve sıradaki otobüsler sitede gösterilir. *Durağa yürü* ile doğru tarafa yürüme yolunu açarsın. Saatler belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir; son otobüse az kalınca uyarır.
+
+# Açılış penceresi: 4. adımın başlığı
+adim4_baslik: Canlı durum için sarı buton
+
+# Açılış penceresi: 4. adımın açıklaması
+adim4_metin: *Canlı rotayı göster*, rotayı belediyenin resmî planlayıcısında açar; oradaki *canlı* süreler otobüslerin gerçek konumundan gelir. Google ve Apple Haritalar yedek olarak durur.
+
+# Açılış penceresi: 5. adımın başlığı
+adim5_baslik: Sık gittiğin yerleri kaydet
+
+# Açılış penceresi: 5. adımın açıklaması
+adim5_metin: Bir yeri seçince çıkan *♡ kaydet* ile isim verip ekle. Kayıtlı yerlerini *başka telefona gönder* ile karşı tarafa yollayabilirsin.
+
+# Açılış penceresi: sarı kutudaki ipucu
+tanitim_ipucu: En önemli ipucu: aynı numaralı otobüs iki yönde de geçer. Binmeden önce **otobüsün alnındaki yazıya** bak. Ana ekrana eklemek için Safari'de Paylaş → Ana Ekrana Ekle. Bir kez açtıktan sonra kayıtlı rotalar internetsiz de çalışır.
+
+# Açılış penceresi: alttaki kapatma butonu
+tanitim_buton: Anladım, başlayalım
+
+# Sayfanın en altındaki küçük açıklama
+alt_yazi: Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir. Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir. Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur. Kaynak: ulasim.denizli.bel.tr. Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.

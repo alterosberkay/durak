@@ -6,6 +6,17 @@ Denizli'de otobüsle nasıl gidileceğini bulmak için kişisel sayfa. Google ve
 - Yayın: GitHub Pages, `main` dalının kökünden; her gönderimde kendiliğinden güncellenir.
 - Neden GitHub Pages: Cloudflare Pages'in `pages.dev` alan adı Türkiye'de bazı internet sağlayıcılarında erişime kapalı (TFF kararı, Kasım 2025). Eski adres durak-x75k6tm.pages.dev bu yüzden mobil veride açılmıyordu.
 
+## Yazıları değiştirmek (kod bilmeden)
+
+Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açılış penceresinin tamamı, en alttaki açıklama) `metinler.txt` dosyasından gelir.
+
+1. https://github.com/alterosberkay/durak/edit/main/metinler.txt adresini aç (GitHub'a giriş yapmış olmalısın).
+2. Değiştirmek istediğin satırda iki noktadan sonraki yazıyı düzenle. Anahtarlara dokunma.
+3. Sağ üstte **Commit changes…** → tekrar **Commit changes**.
+4. 1-2 dakika sonra site güncellenir (telefonda sayfayı kapatıp aç).
+
+`*eğik*`, `**kalın**` yazılabilir. Bir satır boş bırakılırsa sitedeki eski yazı görünür.
+
 ## Nasıl çalışır
 
 - **Tanıtım penceresi:** İlk açılışta "Nasıl kullanılır?" penceresi çıkar (sağ üstte ✕ veya "Anladım, başlayalım" ile kapanır, bir daha kendiliğinden açılmaz). Başlıktaki **?** düğmesi pencereyi tekrar açar.

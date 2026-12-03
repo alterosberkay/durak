@@ -1,8 +1,8 @@
 /* Denizli Durak: internetsiz çalışma.
    Sayfa: önce ağ (güncel sürüm gelsin), ağ yoksa son kaydedilen kopya.
    Yazı tipleri: önce önbellek. Yer arama, listeler ve belediye sayfaları önbelleğe alınmaz. */
-const CACHE = 'durak-v3';
-const CORE = ['./', './index.html', './alteros-logo.png'];
+const CACHE = 'durak-v4';
+const CORE = ['./', './index.html', './alteros-logo.png', './metinler.txt'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -35,9 +35,13 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Sitenin kendi dosyaları (logo vb.)
+  // Sitenin kendi dosyaları (logo, metinler.txt): önce ağ, yoksa kayıtlı kopya
   if (url.origin === location.origin) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+    e.respondWith(
+      fetch(req)
+        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(url.pathname, copy)); return res; })
+        .catch(() => caches.match(url.pathname))
+    );
     return;
   }
 
