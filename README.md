@@ -32,6 +32,8 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 - **İnternetsiz çalışma:** `sw.js` (service worker) sayfayı ve yazı tiplerini telefonda saklar. İnternet yokken site açılır, hazır rotalar ve saatler çalışır; canlı rota, yer arama ve kategori listeleri (ilk kez açılanlar) internet ister. Sayfa önce ağdan güncel sürümü dener.
 - **Görünüm:** Başlıkta Alteros logosu (`alteros-logo.png`, Alteros Link'in `web/static/alteros-512.png` dosyasından 96 px). "Nereye gideceğini seç" butonu ile Kayıtlı yerler arasında sayfayla birlikte kayan, silik renkli "2026 || designed by alteros" satırı.
 - **Ana ekran ikonu:** `apple-touch-icon.png` (180 px, iPhone), `icon-192.png` / `icon-512.png` ve `manifest.json` (Android ve diğerleri). Alteros piksel logosu (yazı + kâğıt uçak), beyaz zeminde ortalanmış. iPhone ikonu ana ekrana eklenirken bir kez alır; ikon değişirse ana ekrandan silip yeniden eklemek gerekir.
+- **Hat seçme:** Site içi kartın üstünde "En yakın" ve rotadaki her hat için bir düğme var (ör. 180 · 4 dk, 150 · 22 dk). Hat seçilince kart, adımlar ve sonraki geçişler o hatta göre gösterilir.
+- **Diğer hatlar:** Forum Çamlık ↔ Hasan Tekin Ada rotalarında sitede saati olmayan hatlar da listelenir (Forum'dan dönüş: 340, 120, 300, 110; gidiş: 110, 300, 450): alın yazısı, durak, nerede inileceği ve durağa yürüme bağlantısı. Saatleri canlı planlayıcıda görülür.
 - **Tema:** Sağ üstte Otomatik / Açık / Koyu seçimi; tercih telefonda saklanır.
 
 ## Sınırlar
@@ -52,6 +54,8 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 - [x] Hafta sonu tarifeleri (180, 150; 190 için sıklık)
 - [x] İnternetsiz çalışma
 - [x] Son otobüs uyarısı
+- [x] Kartta hat seçme, diğer hatlar listesi
+- [ ] 340, 120, 300, 110, 450 için site içi saatler
 - [ ] Yeni hazır rotalar (kullanıcıdan bilgi bekleniyor)
 
 ## Tarife kaynağı

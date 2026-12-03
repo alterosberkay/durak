@@ -151,6 +151,17 @@ body.lock{overflow:hidden}
 @font-face{font-family:Monocraft;src:url(monocraft.woff2) format('woff2');font-display:swap}
 .px{font-family:Monocraft,'Courier New',monospace;font-size:1em;letter-spacing:0;-webkit-font-smoothing:none;font-smooth:never}
 .credit{text-align:center;font-size:13px;letter-spacing:.02em;color:light-dark(rgba(20,16,4,.42),rgba(255,246,213,.38));margin:22px 0 0}
+.lines{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.lines::-webkit-scrollbar{display:none}
+.lines button{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;font:600 14px Barlow,sans-serif;white-space:nowrap}
+.lines button b{font:800 16px 'Barlow Semi Condensed',sans-serif;margin-right:2px}
+.lines button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.others{display:grid;gap:8px;margin-top:6px}
+.oth{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.oth .ono{background:var(--soft);font:800 20px/1 'Barlow Semi Condensed',sans-serif;border-radius:8px;padding:8px 9px;min-width:52px;text-align:center}
+.oth strong{display:block;font-weight:600}
+.oth span{display:block;color:var(--mut);font-size:14px}
+.onote{font-size:13px;color:var(--mut);margin:2px 2px 0}
 .foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
 @media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -243,16 +254,25 @@ const O150we=['06:30','07:45','10:10','12:10','14:10','16:10','18:10'];
 const TARIFE='Aralık 2026';
 /* Durak geçişleri belediyenin hat tarifelerinden (ulasim.denizli.bel.tr/hat/…, Aralık 2026) hesaplandı; tahminidir.
    wd: hafta içi, we: cumartesi ve pazar (bu hatlarda iki gün aynı). Bayram/tatil tarifeleri dahil değil. */
-const ST={h1665:[37.746571,29.105048],f118:[37.753015,29.091606],o708:[37.785724,29.090412],h148:[37.747644,29.105137],m14:[37.778606,29.085048]};
+const ST={f103:[37.752648,29.091814],p731:[37.743306,29.103431],h1665:[37.746571,29.105048],f118:[37.753015,29.091606],o708:[37.785724,29.090412],h148:[37.747644,29.105137],m14:[37.778606,29.085048]};
 const INFO={
  'durak>forum':{opts:[
    {no:'180',head:'ADALET AKM',stop:'Hasan Tekin Ada Lisesi (1665)',at:ST.h1665,side:'Durağın şehir merkezine giden tarafı',off:'Forum Çamlık',ride:6,after:'AVM\'ye ~280 m yürü',times:{wd:every('06:00','23:30',30,2),we:every('06:00','23:30',30,2)}},
    {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',at:ST.h1665,side:'Aynı taraf',off:'Forum Çamlık',ride:7,after:'AVM\'ye ~280 m yürü',times:{wd:list(U150,4),we:list(U150we,4)}}],
-   warn:'Önünde ÜNİVERSİTE yazan 180 ya da 150\'ye binme; karşı duraktan geçer, ters yöne gider.'},
+   warn:'Önünde ÜNİVERSİTE yazan 180 ya da 150\'ye binme; karşı duraktan geçer, ters yöne gider.',
+   others:[
+    {no:'110',head:'BAYRAMYERİ',stop:'Polis Evi (99)',at:ST.p731,off:'Forum Çamlık',after:'Polis Evi Hasan Tekin Ada\'nın ~400 m güneyinde; yolculuk ~7 dk'},
+    {no:'300',head:'ŞEHİR HASTANESİ',stop:'Polis Evi (99)',at:ST.p731,off:'Forum Çamlık',after:'Yolculuk ~7 dk'},
+    {no:'450',head:'ADALET AKM.',stop:'Polis Evi (731)',at:ST.p731,off:'Forum Çamlık',after:'Yolculuk ~8 dk'}]},
  'forum>durak':{opts:[
    {no:'180',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',at:ST.f118,side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:{wd:every('06:00','23:30',30,35),we:every('06:00','23:30',30,35)}},
    {no:'150',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',at:ST.f118,side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:{wd:list(O150,22),we:list(O150we,22)}}],
-   warn:'Gelirken indiğin duraktan değil, yolun karşısındakinden bin. Alın yazısı ÜNİVERSİTE olmalı.'},
+   warn:'Gelirken indiğin duraktan değil, yolun karşısındakinden bin. Alın yazısı ÜNİVERSİTE olmalı.',
+   others:[
+    {no:'340',head:'ÜNİVERSİTE',stop:'Forum Çamlık (103)',at:ST.f103,off:'Yaptırma ve Yaşatma İlkokulu',after:'Okula ~480 m, 9 dk yürü'},
+    {no:'120',head:'KERVANSARAY',stop:'Forum Çamlık (118)',at:ST.f118,off:'Polis Evi',after:'Okula ~450 m yürü'},
+    {no:'300',head:'ÜNİVERSİTE BAĞBAŞI',stop:'Forum Çamlık (118)',at:ST.f118,off:'Polis Evi',after:'Okula ~460 m yürü'},
+    {no:'110',head:'',stop:'Forum Çamlık çevresi',at:null,off:'Okulun yakını',after:'Durağı ve alın yazısını canlı rotada kontrol et (~480 m yürüme)'}]},
  'durak>otogar':{opts:[
    {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',at:ST.h1665,side:'Durağın şehir merkezine giden tarafı',off:'Otogar (son durak)',ride:30,after:'Terminal hemen yanında',times:{wd:list(U150,4),we:list(U150we,4)}}],
    alt:'150 kaçarsa: aynı duraktan ADALET AKM yazan 180\'e bin, Denizli Lisesi\'nde in, OTOGAR yazan 380\'e geç (~37 dk).',
@@ -295,7 +315,7 @@ let favs=clean(load('dd_favs',[]));
 let recentPlaces=load('dd_recentPlaces',[]).filter(x=>x&&typeof x.name==='string'&&isFinite(x.lat)&&isFinite(x.lon)).slice(0,8);
 let recents=load('dd_recents',[]).filter(x=>typeof x==='string').slice(0,8);
 // endpoint: {kind:'here'} | {kind:'place',ref,name,lat?,lon?,text?} | {kind:'text',text}
-const S={from:load('dd_fromEP',{kind:'here'}),to:null,mode:'now',here:null,active:null,naming:null,renaming:null,confirmDel:null,shareOpen:false};
+const S={from:load('dd_fromEP',{kind:'here'}),to:null,mode:'now',here:null,active:null,naming:null,renaming:null,confirmDel:null,shareOpen:false,line:null,lineKey:null};
 if(!S.from||!['here','place','text'].includes(S.from.kind))S.from={kind:'here'};
 
 const allPlaces=()=>[...PRESETS.map(p=>({...p,ref:'p:'+p.id,preset:true})),...favs.map(f=>({...f,ref:'f:'+f.id,sub:f.text||'Konum',preset:false}))];
@@ -493,6 +513,7 @@ $('save').addEventListener('click',e=>{
 });
 $('save').addEventListener('keydown',e=>{if(e.target.id==='nameInp'){if(e.key==='Enter'){e.preventDefault();saveFav(S.naming,e.target.value)}if(e.key==='Escape'){S.naming=null;render()}}});
 
+$('res').addEventListener('click',e=>{const b=e.target.closest('[data-line]');if(!b)return;S.line=b.dataset.line||null;render()});
 $('places').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const ref=b.closest('[data-ref]').dataset.ref;
   const p=allPlaces().find(x=>x.ref===ref);if(!p)return;
@@ -556,12 +577,14 @@ function renderInfo(){
   }
   const bt=baseTime(),t=bt.min,day=bt.d;
   const arr=S.mode==='arr'&&bt.fixed;
-  const all=info.opts.flatMap(o=>(timesFor(o,day)||[]).map(x=>({o,x})));
+  const key=a+'>'+b;if(S.lineKey!==key){S.lineKey=key;S.line=null}
+  const allLines=info.opts.flatMap(o=>(timesFor(o,day)||[]).map(x=>({o,x})));
+  const all=S.line?allLines.filter(c=>c.o.no===S.line):allLines;
   let cand;
   if(arr)cand=all.filter(c=>c.x+c.o.ride<=t).sort((p,q)=>q.x-p.x).slice(0,4).reverse();
   else cand=all.filter(c=>c.x>=t).sort((p,q)=>p.x-q.x);
   const first=arr?cand[cand.length-1]:cand[0];
-  const o=first?first.o:info.opts[0];
+  const o=first?first.o:(info.opts.find(x=>x.no===S.line)||info.opts[0]);
   const hasTimes=!!timesFor(o,day);
   const lastX=all.length?Math.max(...all.map(c=>c.x)):null;
   const lastC=lastX!=null?all.find(c=>c.x===lastX):null;
@@ -580,7 +603,16 @@ function renderInfo(){
   const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span>${walkLinks(o.at)}</li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol>`;
   const rest=(arr?cand.slice(0,-1):cand.slice(1)).slice(0,6);
   const next=rest.map(c=>`<div${!arr&&c.x===lastX?' class="last"':''}>${hm(c.x)}<small>${esc(c.o.no)}${bt.fixed?'':' · '+(c.x-t)+' dk'}${!arr&&c.x===lastX?' · son':''}</small></div>`).join('');
-  $('res').innerHTML=sign+lastWarn+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${arr?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'')+`<p class="tarife">Tarife: ${TARIFE} · ${dayLabel(day)}. Bayram ve özel günlerde saatler değişebilir.</p>`;
+  let chips='';
+  if(info.opts.length>1){
+    const nextOf=no=>{const c=allLines.filter(z=>z.o.no===no&&(arr?z.x+z.o.ride<=t:z.x>=t)).sort((p,q)=>arr?q.x-p.x:p.x-q.x)[0];return c?(bt.fixed?hm(c.x):(c.x-t)+' dk'):'—'};
+    chips=`<div class="lines" role="group" aria-label="Hat seç"><button type="button" data-line="" aria-pressed="${!S.line}">En yakın</button>`+info.opts.map(x=>`<button type="button" data-line="${esc(x.no)}" aria-pressed="${S.line===x.no}"><b>${esc(x.no)}</b> ${esc(nextOf(x.no))}</button>`).join('')+`</div>`;
+  }
+  let others='';
+  if(info.others&&info.others.length){
+    others=`<p class="sub3">Bu rotada çalışan diğer hatlar</p><div class="others">`+info.others.map(x=>`<div class="oth"><span class="ono">${esc(x.no)}</span><div><strong>${x.head?esc(x.head)+' · ':''}${esc(x.stop)}</strong><span>İn: ${esc(x.off)}${x.after?' · '+esc(x.after):''}</span>${walkLinks(x.at)}</div></div>`).join('')+`<p class="onote">Bu hatların saatleri sitede yok; ne zaman geleceklerini <b>Canlı durumu kontrol et</b> ile gör.</p></div>`;
+  }
+  $('res').innerHTML=chips+sign+lastWarn+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${arr?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'')+others+`<p class="tarife">Tarife: ${TARIFE} · ${dayLabel(day)}. Bayram ve özel günlerde saatler değişebilir.</p>`;
   return true;
 }
 
