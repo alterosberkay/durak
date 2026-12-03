@@ -392,15 +392,13 @@ async function geoSearch(q){
   const full=await photonQ(q);if(full.length)return full;
   const toks=[...new Set(norm(q).split(/[\s,]+/).filter(w=>w.length>=3))];
   if(toks.length<2)return full;
-  const merged=new Map();
-  for(const tk of toks.slice(0,3)){
-    let res=[];try{res=await photonQ(tk)}catch(e){}
-    for(const r of res){
-      const hay=norm(r.name+' '+r.sub);let sc=0;for(const t2 of toks)if(hay.includes(t2))sc++;
-      const prev=merged.get(r.ref);if(!prev||prev.sc<sc)merged.set(r.ref,{...r,sc});
-    }
-  }
-  return [...merged.values()].filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,7).map(r=>({...r,sub:(r.sc<toks.length?'Yakın eşleşme · ':'')+r.sub}));
+  /* her kelimeyi ayrı ara; az sonuç veren (daha özel) kelime önce, sonuçlar sırayla karıştırılır */
+  const lists=[];
+  for(const tk of toks.slice(0,3)){let res=[];try{res=await photonQ(tk)}catch(e){}if(res.length)lists.push(res.map(r=>{const hay=norm(r.name+' '+r.sub);let sc=0;for(const t2 of toks)if(hay.includes(t2))sc++;return{...r,sc}}).sort((a,b)=>b.sc-a.sc))}
+  lists.sort((a,b)=>a.length-b.length);
+  const out=[],seen=new Set();
+  for(let i=0;out.length<7&&lists.some(l=>l[i]);i++)for(const l of lists){const r=l[i];if(r&&!seen.has(r.ref)){seen.add(r.ref);out.push({...r,sub:'Yakın eşleşme · '+r.sub})}if(out.length>=7)break}
+  return out;
 }
 let geoHits={};
 
