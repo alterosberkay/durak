@@ -1,8 +1,8 @@
 /* Denizli Durak: internetsiz çalışma.
    Sayfa: önce ağ (güncel sürüm gelsin), ağ yoksa son kaydedilen kopya.
    Yazı tipleri: önce önbellek. Yer arama, listeler ve belediye sayfaları önbelleğe alınmaz. */
-const CACHE = 'durak-v4';
-const CORE = ['./', './index.html', './alteros-logo.png', './metinler.txt'];
+const CACHE = 'durak-v5';
+const CORE = ['./', './index.html', './alteros-logo.png', './metinler.txt', './monocraft.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

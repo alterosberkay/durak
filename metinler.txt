@@ -5,7 +5,7 @@
 #  - Anahtarı (iki noktadan önceki kelimeyi) değiştirme, silme.
 #  - Bir yazıyı boş bırakırsan sitedeki eski hali görünür.
 #  - *böyle* yazarsan eğik, **böyle** yazarsan kalın olur.
-#  - [[böyle]] yazarsan piksel (8-bit) yazı tipiyle çıkar.
+#  - [[böyle]] yazarsan Minecraft tarzı piksel yazı tipiyle (Monocraft) çıkar.
 #  - Bir yazıyı alt alta birkaç satır yapmak için: ilk satırı anahtarın yanına yaz, devamını
 #    hemen altındaki satırlara yaz. Araya boş satır koyma; boş satır o yazıyı bitirir.
 #    (Örnek: en alttaki alt_yazi.)

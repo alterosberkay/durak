@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#FFF6D5">
 <title>Denizli Durak</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: Google/Apple Haritalar gibi sade bir rota formu; tek elle, durakta okunur
    IDEA: rota kartı = iki durak tabelası arasında noktalı yol; kayıtlı yerler = cebe konan kartlar
@@ -145,7 +145,8 @@ body.lock{overflow:hidden}
 .offline{background:var(--warn);color:var(--warnInk);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px}
 .offline[hidden]{display:none}
 .logo{width:34px;height:34px;border-radius:50%;flex:none;display:block;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.px{font-family:Silkscreen,'Courier New',monospace;font-size:1.05em;letter-spacing:.04em;-webkit-font-smoothing:none;font-smooth:never}
+@font-face{font-family:Monocraft;src:url(monocraft.woff2) format('woff2');font-display:swap}
+.px{font-family:Monocraft,'Courier New',monospace;font-size:1em;letter-spacing:0;-webkit-font-smoothing:none;font-smooth:never}
 .credit{text-align:center;font-size:13px;letter-spacing:.02em;color:light-dark(rgba(20,16,4,.42),rgba(255,246,213,.38));margin:22px 0 0}
 .foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
 @media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
