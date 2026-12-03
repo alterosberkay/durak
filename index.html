@@ -257,7 +257,7 @@ details.more .others{margin:0 0 12px}
 <script>
 {
 const PRESETS=[
-  {id:'durak',q:'Hasan Tekin Ada Anadolu Lisesi',name:'Hasan Tekin Ada Lisesi',sub:'Okul ve çevresindeki duraklar · Kınıklı',lat:37.745441,lon:29.104444},
+  {id:'durak',q:'Hasan Tekin Ada Anadolu Lisesi',name:'Hasan Tekin Ada Lisesi',sub:'Durak 1665 / 1666 · Kınıklı',lat:37.745441,lon:29.104444},
   {id:'forum',q:'Forum Çamlık',name:'Forum Çamlık',sub:'AVM',lat:37.7535576,lon:29.0897717},
   {id:'otogar',q:'Otogar',name:'Otogar',sub:'Şehirlerarası terminal',lat:37.785495,lon:29.090957},
   {id:'nufus',q:'Pamukkale İlçe Nüfus Müdürlüğü',name:'Pamukkale Nüfus Müdürlüğü',sub:'15 Mayıs Mah. · hafta içi 08–17',lat:37.7812556,lon:29.0852645}
@@ -360,17 +360,20 @@ const pad=n=>String(n).padStart(2,'0');
 const localStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 function coordOf(ep){if(ep.kind==='here')return S.here;if(ep.kind==='place'&&isFinite(ep.lat))return{lat:ep.lat,lon:ep.lon};return null}
 function textOf(ep){return ep.kind==='text'?ep.text:ep.kind==='place'?(ep.text||ep.name):''}
-const coordOnly=ep=>ep&&(ep.kind==='here'||(ep.kind==='place'&&!ep.q&&!ep.text));
-function belParam(ep,other){if(ep.kind==='place'&&ep.q)return encodeURIComponent(ep.q);if(ep.kind==='place'&&ep.osm&&coordOnly(other))return encodeURIComponent(ep.name);const c=coordOf(ep);if(c)return encodeURIComponent(`${c.lat},${c.lon},${label(ep)}`);return encodeURIComponent(textOf(ep))}
-function gParam(ep){const c=coordOf(ep);if(c)return `${c.lat},${c.lon}`;const t=textOf(ep);return encodeURIComponent(/denizli/i.test(t)?t:t+', Denizli')}
+/* Hasan Tekin Ada Lisesi durağı: evden çıkışta 1665 (şehir merkezi yönü), eve dönüşte 1666 (Üniversite yönü) */
+const HOME_STOP={from:{id:'denizli:1665',lat:37.746571,lon:29.105048},to:{id:'denizli:1666',lat:37.746713,lon:29.104701}};
+const isHome=ep=>ep&&ep.kind==='place'&&ep.ref==='p:durak';
+const coordOnly=ep=>ep&&(isHome(ep)||ep.kind==='here'||(ep.kind==='place'&&!ep.q&&!ep.text));
+function belParam(ep,other,role){if(isHome(ep)){const h=HOME_STOP[role];return encodeURIComponent(`id:${h.id},${h.lat},${h.lon},Hasan Tekin Ada Lisesi`)}if(ep.kind==='place'&&ep.q)return encodeURIComponent(ep.q);if(ep.kind==='place'&&ep.osm&&coordOnly(other))return encodeURIComponent(ep.name);const c=coordOf(ep);if(c)return encodeURIComponent(`${c.lat},${c.lon},${label(ep)}`);return encodeURIComponent(textOf(ep))}
+function gParam(ep,role){if(isHome(ep)){const h=HOME_STOP[role];return `${h.lat},${h.lon}`}const c=coordOf(ep);if(c)return `${c.lat},${c.lon}`;const t=textOf(ep);return encodeURIComponent(/denizli/i.test(t)?t:t+', Denizli')}
 function links(){
   const f=S.from,t=S.to;if(!f||!t)return null;
-  let bel=`https://ulasim.denizli.bel.tr/nasil-giderim?nereden=${belParam(f,t)}&nereye=${belParam(t,f)}`;
+  let bel=`https://ulasim.denizli.bel.tr/nasil-giderim?nereden=${belParam(f,t,'from')}&nereye=${belParam(t,f,'to')}`;
   if(S.mode!=='now'&&$('dt').value){bel+=`&saat=${encodeURIComponent($('dt').value)}`;if(S.mode==='arr')bel+='&varis=1'}
-  const gOrig=f.kind==='here'&&!S.here?'':`&origin=${gParam(f)}`;
-  const goo=`https://www.google.com/maps/dir/?api=1${gOrig}&destination=${gParam(t)}&travelmode=transit`;
-  const aOrig=f.kind==='here'&&!S.here?'':`saddr=${gParam(f)}&`;
-  const app=`https://maps.apple.com/?${aOrig}daddr=${gParam(t)}&dirflg=r`;
+  const gOrig=f.kind==='here'&&!S.here?'':`&origin=${gParam(f,'from')}`;
+  const goo=`https://www.google.com/maps/dir/?api=1${gOrig}&destination=${gParam(t,'to')}&travelmode=transit`;
+  const aOrig=f.kind==='here'&&!S.here?'':`saddr=${gParam(f,'from')}&`;
+  const app=`https://maps.apple.com/?${aOrig}daddr=${gParam(t,'to')}&dirflg=r`;
   return{bel,goo,app};
 }
 
