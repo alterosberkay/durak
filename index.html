@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#FFF6D5">
 <title>Denizli Durak</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 /* VOICE: Google/Apple Haritalar gibi sade bir rota formu; tek elle, durakta okunur
    IDEA: rota kartı = iki durak tabelası arasında noktalı yol; kayıtlı yerler = cebe konan kartlar
@@ -145,6 +145,7 @@ body.lock{overflow:hidden}
 .offline{background:var(--warn);color:var(--warnInk);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px}
 .offline[hidden]{display:none}
 .logo{width:34px;height:34px;border-radius:50%;flex:none;display:block;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.px{font-family:Silkscreen,'Courier New',monospace;font-size:1.05em;letter-spacing:.04em;-webkit-font-smoothing:none;font-smooth:never}
 .credit{text-align:center;font-size:13px;letter-spacing:.02em;color:light-dark(rgba(20,16,4,.42),rgba(255,246,213,.38));margin:22px 0 0}
 .foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
 @media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
@@ -194,7 +195,7 @@ body.lock{overflow:hidden}
   <div class="go" id="go"></div>
   <p class="msg" id="msg" role="status"></p>
 
-  <p class="credit" data-t="imza">2026 || designed by alteros, tüm hakları karıma aittir.</p>
+  <p class="credit" data-t="imza">2026 || designed by <span class="px">alteros</span>, tüm hakları karıma aittir.</p>
   <h2 data-t="kayitli_baslik">Kayıtlı yerler</h2>
   <div class="places" id="places"></div>
   <div class="share" id="share"></div>
@@ -621,7 +622,7 @@ if(S.from.kind==='here'&&navigator.permissions&&navigator.permissions.query){nav
 
 
 /* metinler.txt: ekrandaki yazılar bu dosyadan gelir (GitHub'da düzenlenir) */
-function fmtText(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')}
+function fmtText(t){return esc(t).replace(/\[\[(.+?)\]\]/g,'<span class="px">$1</span>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')}
 function applyTexts(src){
   /* "anahtar: yazı" yeni bir yazı başlatır; altındaki satırlar (boş satıra ya da # satırına kadar) aynı yazının alt satırlarıdır */
   const keys=new Set([...document.querySelectorAll('[data-t]')].map(el=>el.dataset.t));

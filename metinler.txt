@@ -5,6 +5,7 @@
 #  - Anahtarı (iki noktadan önceki kelimeyi) değiştirme, silme.
 #  - Bir yazıyı boş bırakırsan sitedeki eski hali görünür.
 #  - *böyle* yazarsan eğik, **böyle** yazarsan kalın olur.
+#  - [[böyle]] yazarsan piksel (8-bit) yazı tipiyle çıkar.
 #  - Bir yazıyı alt alta birkaç satır yapmak için: ilk satırı anahtarın yanına yaz, devamını
 #    hemen altındaki satırlara yaz. Araya boş satır koyma; boş satır o yazıyı bitirir.
 #    (Örnek: en alttaki alt_yazi.)
@@ -15,7 +16,7 @@
 baslik: Nasıl Giderim?
 
 # Nereye gideceğini seç butonunun altındaki silik satır
-imza: 2026 || designed by alteros. Tüm hakları karıma aittir ♥.
+imza: 2026 || designed by [[alteros]]. Tüm hakları karıma aittir ♥.
 
 # Kayıtlı yerler bölümünün başlığı
 kayitli_baslik: Kayıtlı Yerler
