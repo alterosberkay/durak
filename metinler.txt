@@ -61,7 +61,7 @@ tanitim_buton: Anladım, Başlayalım!
 
 # Sayfanın en altındaki küçük açıklama
 alt_yazi: Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir.
-Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir.
-Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur.
-Kaynak: ulasim.denizli.bel.tr.
-Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.
+alt_yazi: Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir.
+alt_yazi: Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur.
+alt_yazi: Kaynak: ulasim.denizli.bel.tr.
+alt_yazi: Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.
