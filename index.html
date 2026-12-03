@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Durak">
+<meta name="theme-color" content="#FFF6D5">
+<title>Denizli Durak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Google/Apple Haritalar gibi sade bir rota formu; tek elle, durakta okunur
+   IDEA: rota kartı = iki durak tabelası arasında noktalı yol; kayıtlı yerler = cebe konan kartlar
+   PICTURE: üstte Nereden/Nereye kartı ve büyük "Canlı rota" butonu
+   COLOUR and TYPE: pastel sarı zemin, krem kartlar, hardal vurgu, koyu zeytin mürekkep; Barlow Semi Condensed başlık, Barlow metin
+   LAYOUT: tek sütun; rota kartı, zaman, butonlar, ipucu, kayıtlı yerler, son aramalar */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF6D5,#16140C);--card:light-dark(#FFFDF4,#221F13);--soft:light-dark(#FFEFB0,#2E2915);
+--ink:light-dark(#2B250E,#FFF3C9);--mut:light-dark(#6E6440,#BFB38A);--line:light-dark(#EEDC98,#3A3420);
+--acc:light-dark(#F4CC4A,#F2D069);--accInk:#2B250E;--warn:light-dark(#FFE0C2,#3A2615);--warnInk:light-dark(#7A3B06,#FFD1A6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+h1{font:800 28px/1.05 "Barlow Semi Condensed",sans-serif;margin:4px 0 14px;display:flex;align-items:center;gap:8px}
+h1 svg{flex:none}
+h2{font:700 18px/1.2 "Barlow Semi Condensed",sans-serif;margin:26px 0 10px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.route{background:var(--card);border-radius:20px;padding:12px;box-shadow:0 10px 30px -18px rgba(90,70,0,.45);position:relative}
+.rows{display:grid;grid-template-columns:28px minmax(0,1fr) 48px;gap:0 6px;align-items:center}
+.ic{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:center}
+.dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--ink)}
+.pin{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#E0A400}
+.dash{grid-column:1;width:2px;height:14px;margin:0 auto;background:repeating-linear-gradient(var(--mut) 0 3px,transparent 3px 6px)}
+.field{position:relative}
+.field input{width:100%;font:500 16px Barlow,sans-serif;min-height:48px;border:0;border-radius:12px;padding:10px 40px 10px 12px;background:var(--soft);color:var(--ink)}
+.field input::placeholder{color:var(--mut)}
+.clr{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;border-radius:50%;color:var(--mut);display:none}
+.field.has .clr{display:block}
+.swap{grid-row:1/4;grid-column:3;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center}
+.sug{position:absolute;left:-34px;right:-54px;top:calc(100% + 6px);z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(60,45,0,.5);padding:6px;max-height:min(62vh,520px);overflow:auto;overscroll-behavior:contain}
+.cats{display:flex;flex-wrap:wrap;gap:6px;padding:6px 6px 8px}
+.sug .cats button{width:auto;min-height:36px;padding:6px 11px;border-radius:999px;background:var(--soft);font:600 14px Barlow,sans-serif;gap:6px}
+.sug .back{font:700 15px 'Barlow Semi Condensed',sans-serif;position:sticky;top:-6px;background:var(--card);z-index:1;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.sug .grp{font:700 13px Barlow,sans-serif;color:var(--ink);padding:10px 10px 4px;position:sticky;top:38px;background:var(--card)}
+.sug[hidden]{display:none}
+.sug button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:10px;min-height:44px}
+.sug button:hover,.sug button.on{background:var(--soft)}
+.sug small{display:block;color:var(--mut);font-size:13px}
+.sug .ld{color:var(--mut);font-size:13px;padding:8px 10px}
+.sug .lab{font:600 12px Barlow,sans-serif;color:var(--mut);padding:8px 10px 2px}
+.bub{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}
+.when{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 14px;min-height:38px;font:600 15px Barlow,sans-serif;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(60,45,0,.2)}
+.when input{font:500 16px Barlow,sans-serif;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink)}
+.when input[hidden]{display:none}
+.save{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{border:1px dashed var(--mut);background:transparent;border-radius:999px;padding:6px 12px;min-height:36px;font:600 14px Barlow,sans-serif;display:inline-flex;gap:6px;align-items:center}
+.namer{display:flex;gap:6px;width:100%;margin-top:4px}
+.namer input{flex:1;font:500 16px Barlow,sans-serif;min-height:44px;border:2px solid var(--acc);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink)}
+.go{display:grid;gap:8px;margin-top:14px}
+.go a,.go button.primary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:14px;font:800 18px "Barlow Semi Condensed",sans-serif;text-decoration:none;background:var(--acc);color:var(--accInk);border:0;padding:8px 14px;text-align:center}
+.go .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go .row2 a{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:16px;min-height:48px}
+.live{display:inline-flex;align-items:center;gap:6px;font:700 12px Barlow,sans-serif;background:var(--accInk);color:var(--acc);border-radius:999px;padding:3px 8px}
+.live i{width:7px;height:7px;border-radius:50%;background:#7BE07B;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+.msg{font-size:14px;color:var(--mut);margin:8px 2px 0;min-height:1.2em}
+.msg.err{color:var(--warnInk)}
+.tip{margin-top:14px;background:var(--warn);color:var(--warnInk);border-radius:14px;padding:12px 14px}
+.tip b{font-family:"Barlow Semi Condensed",sans-serif;font-size:17px}
+.tip p{margin:4px 0 0;font-size:14.5px}
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pc{background:var(--card);border-radius:14px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line)}
+.pc .nm{font:700 17px/1.15 "Barlow Semi Condensed",sans-serif;border:0;background:transparent;text-align:left;padding:2px 0;min-height:40px;display:flex;gap:8px;align-items:center}
+.pc .nm small{display:block;font:500 12.5px Barlow,sans-serif;color:var(--mut)}
+.pc .act{display:flex;gap:4px;flex-wrap:wrap}
+.pc .act button{border:0;background:var(--soft);border-radius:8px;padding:6px 9px;min-height:34px;font:600 13px Barlow,sans-serif}
+.pc .act button.del{background:transparent;color:var(--warnInk)}
+.pc .ren{display:flex;gap:4px}
+.pc .ren input{flex:1;font:500 16px Barlow,sans-serif;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink)}
+.empty{color:var(--mut);font-size:14px;grid-column:1/-1}
+.recent{display:flex;flex-wrap:wrap;gap:6px}
+.recent button{border:0;background:var(--card);border-radius:999px;padding:7px 12px;min-height:36px;font:500 14px Barlow,sans-serif}
+.banner{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:12px;font-size:15px}
+.banner .b{display:flex;gap:6px;margin-top:8px}
+.banner button{border:0;border-radius:10px;padding:8px 12px;min-height:40px;font:700 15px Barlow,sans-serif;background:var(--acc);color:var(--accInk)}
+.banner button.no{background:transparent;color:var(--ink)}
+.share{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.share code{font-size:12px;background:var(--card);padding:8px;border-radius:8px;overflow-wrap:anywhere}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 14px}
+.top h1{margin:0}
+.theme{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.theme button{border:0;background:transparent;border-radius:999px;width:38px;height:34px;display:grid;place-items:center;color:var(--mut)}
+.theme button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(60,45,0,.2)}
+.res{margin-top:14px}
+.sign{background:var(--acc);color:var(--accInk);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center}
+.sign .no{grid-row:span 3;background:var(--card);color:var(--ink);font:800 40px/1 "Barlow Semi Condensed",sans-serif;border-radius:12px;padding:10px 12px;min-width:84px;text-align:center}
+.sign .hd{font:800 22px/1.05 "Barlow Semi Condensed",sans-serif;text-transform:uppercase}
+.sign .hd small{display:block;font:500 12.5px Barlow,sans-serif;text-transform:none;opacity:.8}
+.sign .wh{font:700 18px/1.1 "Barlow Semi Condensed",sans-serif}
+.sign .wh b{font-size:28px}
+.sign .es{font-size:12.5px;opacity:.8}
+.sign.dim{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+ol.steps{list-style:none;margin:14px 0 0;padding:0 0 0 2px;border-left:3px dotted var(--mut);margin-left:10px}
+ol.steps li{position:relative;padding:0 0 12px 18px}
+ol.steps li::before{content:"";position:absolute;left:-9px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+ol.steps li.bus::before{background:#E0A400;border-color:#E0A400}
+.steps strong{display:block;font-weight:600}
+.steps span{color:var(--mut);font-size:14px}
+.times{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.times div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:700 17px/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.times div small{display:block;font:500 12px Barlow,sans-serif;color:var(--mut)}
+.alt{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;border:1px solid var(--line)}
+.none{background:var(--card);border:1px dashed var(--mut);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14.5px;color:var(--mut)}
+.sub3{font:700 15px "Barlow Semi Condensed",sans-serif;margin:14px 0 0;color:var(--mut)}
+.help{border:0;background:var(--soft);color:var(--ink);width:38px;height:40px;border-radius:999px;font:800 18px 'Barlow Semi Condensed',sans-serif;display:grid;place-items:center;flex:none}
+.tools{display:flex;gap:6px;align-items:center}
+.ov{position:fixed;inset:0;z-index:100;background:rgba(30,24,4,.45);display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 10px 0}
+.ov[hidden]{display:none}
+.modal{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:540px;max-height:calc(100dvh - 24px);overflow:auto;border-radius:22px 22px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px -10px rgba(0,0,0,.4)}
+@media(min-width:600px){.ov{align-items:center}.modal{border-radius:22px}}
+.modal h2{margin:0 44px 6px 0;font-size:24px}
+.modal .lead{color:var(--mut);margin:0 0 14px}
+.modal ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.modal li{counter-increment:n;position:relative;padding:0 0 12px 40px}
+.modal li::before{content:counter(n);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--accInk);font:800 15px 'Barlow Semi Condensed',sans-serif;display:grid;place-items:center}
+.modal li b{display:block;font:700 17px/1.2 'Barlow Semi Condensed',sans-serif;margin-bottom:2px}
+.modal li span{font-size:14.5px;color:var(--ink)}
+.modal .note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:4px}
+.modal .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:20px;display:grid;place-items:center}
+.modal .ok{margin-top:14px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);font:800 18px 'Barlow Semi Condensed',sans-serif}
+body.lock{overflow:hidden}
+.foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
+@media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="importBanner"></div>
+  <div class="top"><h1><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3" fill="#F4CC4A" stroke="currentColor" stroke-width="1.8"/><path d="M4 11h16M8 21l1-3m7 3-1-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor"/></svg>Nasıl giderim?</h1>
+    <div class="tools"><button type="button" class="help" id="helpBtn" aria-label="Nasıl kullanılır?" title="Nasıl kullanılır?">?</button>
+    <div class="theme" id="theme" role="group" aria-label="Görünüm">
+      <button type="button" data-t="auto" aria-label="Otomatik (telefonun ayarı)" title="Otomatik"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+      <button type="button" data-t="light" aria-label="Açık tema" title="Açık"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" data-t="dark" aria-label="Koyu tema" title="Koyu"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div></div></div>
+
+  <section class="route" aria-label="Rota">
+    <div class="rows">
+      <div class="ic" aria-hidden="true"><span class="dot"></span></div>
+      <div class="field" id="fFrom">
+        <input id="from" type="text" placeholder="Nereden?" autocomplete="off" enterkeyhint="next" aria-label="Nereden" aria-autocomplete="list" aria-controls="sugFrom">
+        <button class="clr" type="button" data-clear="from" aria-label="Nereden kutusunu temizle">✕</button>
+        <div class="sug" id="sugFrom" role="listbox" hidden></div>
+      </div>
+      <button class="swap" id="swap" type="button" aria-label="Nereden ve Nereye'yi değiştir"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14m0 0-3-3m3 3 3-3M17 20V6m0 0-3 3m3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="dash" aria-hidden="true"></span><span></span>
+      <div class="ic" aria-hidden="true"><span class="pin"></span></div>
+      <div class="field" id="fTo">
+        <input id="to" type="text" placeholder="Nereye?" autocomplete="off" enterkeyhint="go" aria-label="Nereye" aria-autocomplete="list" aria-controls="sugTo">
+        <button class="clr" type="button" data-clear="to" aria-label="Nereye kutusunu temizle">✕</button>
+        <div class="sug" id="sugTo" role="listbox" hidden></div>
+      </div>
+    </div>
+    <div class="when">
+      <div class="seg" id="mode" role="group" aria-label="Zaman">
+        <button type="button" data-m="now">Şimdi</button>
+        <button type="button" data-m="dep">Kalkış</button>
+        <button type="button" data-m="arr">Varış</button>
+      </div>
+      <input type="datetime-local" id="dt" aria-label="Tarih ve saat" hidden>
+    </div>
+    <div class="save" id="save"></div>
+  </section>
+
+  <div class="res" id="res"></div>
+  <div class="go" id="go"></div>
+  <p class="msg" id="msg" role="status"></p>
+
+  <h2>Kayıtlı yerler</h2>
+  <div class="places" id="places"></div>
+  <div class="share" id="share"></div>
+
+  <h2 id="recentH" hidden>Son aramalar</h2>
+  <div class="recent" id="recent"></div>
+
+  <p class="foot">Durak, otobüs ve saat bilgisi belediyenin hafta içi tarifesinden hesaplanır, tahminidir. Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir. Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur. Kaynak: ulasim.denizli.bel.tr. Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.</p>
+</div>
+<div class="ov" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introH">
+  <div class="modal">
+    <button type="button" class="x" id="introX" aria-label="Kapat">✕</button>
+    <h2 id="introH">Nasıl kullanılır?</h2>
+    <p class="lead">Denizli'de hangi otobüse, hangi duraktan binileceğini bulmak için. Kısaca:</p>
+    <ol>
+      <li><b>Nereden ve Nereye'yi seç</b><span>Kutuya dokun: <i>Konumum</i>, kayıtlı yerler, son aramalar ve <i>Listeden seç</i> (mahalleler, hastaneler, okullar, AVM'ler…) çıkar. Listede yoksa yaz; Denizli'deki yerler ada göre bulunur (ör. “mackbear”). ⇅ ile iki ucu yer değiştirirsin.</span></li>
+      <li><b>Zamanı seç</b><span><i>Şimdi</i>, belli bir saatte <i>Kalkış</i> ya da belli bir saatte <i>Varış</i>.</span></li>
+      <li><b>Hazır rotalarda cevap burada</b><span>Hasan Tekin Ada Lisesi durağı ile Forum Çamlık, Otogar ve Nüfus Müdürlüğü arasında hangi hat, otobüsün alnında ne yazması gerektiği, hangi taraftan binileceği, nerede inileceği ve sıradaki otobüsler sitede gösterilir. Saatler belediyenin tarifesinden hesaplanır, tahminidir.</span></li>
+      <li><b>Canlı durum için sarı buton</b><span><i>Canlı rotayı göster</i>, rotayı belediyenin resmî planlayıcısında açar; oradaki <i>canlı</i> süreler otobüslerin gerçek konumundan gelir. Google ve Apple Haritalar yedek olarak durur.</span></li>
+      <li><b>Sık gittiğin yerleri kaydet</b><span>Bir yeri seçince çıkan <i>♡ kaydet</i> ile isim verip ekle. Kayıtlı yerlerini <i>başka telefona gönder</i> ile karşı tarafa yollayabilirsin.</span></li>
+    </ol>
+    <div class="note">En önemli ipucu: aynı numaralı otobüs iki yönde de geçer. Binmeden önce <b>otobüsün alnındaki yazıya</b> bak. Ana ekrana eklemek için Safari'de Paylaş → Ana Ekrana Ekle.</div>
+    <button type="button" class="ok" id="introOk">Anladım, başlayalım</button>
+  </div>
+</div>
+<script>
+{
+const PRESETS=[
+  {id:'durak',q:'Hasan Tekin Ada',name:'Hasan Tekin Ada Lisesi',sub:'Durak · Yunusemre',lat:37.746571,lon:29.105048},
+  {id:'forum',q:'Forum Çamlık',name:'Forum Çamlık',sub:'AVM',lat:37.7535576,lon:29.0897717},
+  {id:'otogar',q:'Otogar',name:'Otogar',sub:'Şehirlerarası terminal',lat:37.785495,lon:29.090957},
+  {id:'nufus',q:'Pamukkale İlçe Nüfus Müdürlüğü',name:'Pamukkale Nüfus Müdürlüğü',sub:'15 Mayıs Mah. · hafta içi 08–17',lat:37.7812556,lon:29.0852645}
+];
+const m2=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const every=(a,b,step,off)=>{const r=[];for(let x=m2(a);x<=m2(b);x+=step)r.push(x+off);return r};
+const list=(arr,off)=>arr.map(t=>m2(t)+off);
+const U150=['07:10','09:10','11:10','13:10','15:10','16:10','17:10','18:10','19:10'];
+const O150=['06:30','08:00','10:10','12:10','14:10','15:10','16:10','17:10','18:10'];
+/* Hafta içi tarifesinden (ulasim.denizli.bel.tr, Aralık 2026) hesaplanmış durak geçişleri. Tahminidir. */
+const INFO={
+ 'durak>forum':{opts:[
+   {no:'180',head:'ADALET AKM',stop:'Hasan Tekin Ada Lisesi (1665)',side:'Durağın şehir merkezine giden tarafı',off:'Forum Çamlık',ride:6,after:'AVM\'ye ~280 m yürü',times:every('06:00','23:30',30,2)},
+   {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',side:'Aynı taraf',off:'Forum Çamlık',ride:7,after:'AVM\'ye ~280 m yürü',times:list(U150,4)}],
+   warn:'Önünde ÜNİVERSİTE yazan 180 ya da 150\'ye binme; karşı duraktan geçer, ters yöne gider.'},
+ 'forum>durak':{opts:[
+   {no:'180',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:every('06:00','23:30',30,35)},
+   {no:'150',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:list(O150,22)}],
+   warn:'Gelirken indiğin duraktan değil, yolun karşısındakinden bin. Alın yazısı ÜNİVERSİTE olmalı.'},
+ 'durak>otogar':{opts:[
+   {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',side:'Durağın şehir merkezine giden tarafı',off:'Otogar (son durak)',ride:30,after:'Terminal hemen yanında',times:list(U150,4)}],
+   alt:'150 kaçarsa: aynı duraktan ADALET AKM yazan 180\'e bin, Denizli Lisesi\'nde in, OTOGAR yazan 380\'e geç (~37 dk).',
+   warn:'150 1–2 saatte bir geçer; otobüs saatinden en az 50 dk önce yola çık.'},
+ 'otogar>durak':{opts:[
+   {no:'150',head:'ÜNİVERSİTE',stop:'Otogar şehir içi peronları (708)',side:'Terminalden ~130 m',off:'Hasan Tekin Ada Lisesi',ride:29,after:'',times:list(O150,0)}],
+   alt:'150 yoksa: Otogar Kavşağı durağından (20) Üniversite Bağbaşı yazan 300\'e bin, Polis Evi\'nde in (~31 dk).',
+   warn:'OTOGAR yazan 150 terminale geliyordur; ÜNİVERSİTE yazanı bekle.'},
+ 'durak>nufus':{opts:[
+   {no:'190',head:'ŞEHİR HASTANESİ',stop:'Hüseyin Yılmaz Caddesi (148)',side:'Hasan Tekin Ada durağının ~150 m kuzeyi',off:'Merkez Bankası',ride:20,after:'Müdürlüğe ~570 m, 7 dk yürü',times:null,freq:'Hafta içi 15–30 dakikada bir'}],
+   alt:'Alternatif: Yaptırma ve Yaşatma İlkokulu durağından (116) ŞEHİR HASTANESİ yazan 320, Merkez Bankası\'nda in.',
+   warn:'Bu yön için Hasan Tekin Ada durağı değil, Hüseyin Yılmaz Caddesi durağı. Müdürlük hafta içi 08:00–12:00 / 13:00–17:00.'},
+ 'nufus>durak':{opts:[
+   {no:'190',head:'YENİYOL',stop:'Maliye (14)',side:'Müdürlükten ~550 m',off:'Hüseyin Yılmaz Caddesi',ride:16,after:'Hasan Tekin Ada durağı ~150 m güneyde',times:null,freq:'Hafta içi 15–30 dakikada bir'}],
+   alt:'Alternatif: aynı duraktan ÜNİVERSİTE yazan 320, Yaptırma ve Yaşatma İlkokulu\'nda in.',
+   warn:'190\'ın iki yönü de aynı numarayla geçer; alın yazısında YENİYOL olmalı.'}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const clean=f=>Array.isArray(f)?f.filter(x=>x&&typeof x.name==='string'&&(typeof x.text==='string'||(isFinite(x.lat)&&isFinite(x.lon)))).map(x=>({id:String(x.id||('f'+Math.random().toString(36).slice(2,8))),name:x.name.slice(0,40),text:typeof x.text==='string'?x.text.slice(0,120):undefined,lat:isFinite(x.lat)?+x.lat:undefined,lon:isFinite(x.lon)?+x.lon:undefined})):[];
+
+/* tema */
+let theme=load('dd_theme','auto');
+function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',theme);
+  const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=dark?'#16140C':'#FFF6D5';
+  document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===theme))}
+$('theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.t;store('dd_theme',theme);applyTheme()});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
+applyTheme();
+
+let favs=clean(load('dd_favs',[]));
+let recentPlaces=load('dd_recentPlaces',[]).filter(x=>x&&typeof x.name==='string'&&isFinite(x.lat)&&isFinite(x.lon)).slice(0,8);
+let recents=load('dd_recents',[]).filter(x=>typeof x==='string').slice(0,8);
+// endpoint: {kind:'here'} | {kind:'place',ref,name,lat?,lon?,text?} | {kind:'text',text}
+const S={from:load('dd_fromEP',{kind:'here'}),to:null,mode:'now',here:null,active:null,naming:null,renaming:null,confirmDel:null,shareOpen:false};
+if(!S.from||!['here','place','text'].includes(S.from.kind))S.from={kind:'here'};
+
+const allPlaces=()=>[...PRESETS.map(p=>({...p,ref:'p:'+p.id,preset:true})),...favs.map(f=>({...f,ref:'f:'+f.id,sub:f.text||'Konum',preset:false}))];
+const label=ep=>!ep?'':ep.kind==='here'?'Konumum':ep.kind==='place'?ep.name:ep.text;
+const placeEP=p=>({kind:'place',ref:p.ref,name:p.name,lat:p.lat,lon:p.lon,text:p.text,q:p.q,osm:!!p.osm,sub:p.sub});
+const setMsg=(t,err)=>{const m=$('msg');m.textContent=t||'';m.className='msg'+(err?' err':'')};
+
+/* konum */
+let locWait=null;
+function locate(){
+  if(S.here)return Promise.resolve(S.here);
+  if(locWait)return locWait;
+  if(!navigator.geolocation)return Promise.reject(new Error('Bu cihaz konum vermiyor.'));
+  setMsg('Konumun alınıyor…');
+  locWait=new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(
+    p=>{S.here={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)};locWait=null;setMsg('');res(S.here)},
+    e=>{locWait=null;rej(new Error(e.code===1?'Konum izni verilmedi. Nereden kutusuna bir yer yaz ya da kayıtlı yer seç.':'Konum alınamadı, tekrar dene.'))},
+    {enableHighAccuracy:true,timeout:12000,maximumAge:60000}));
+  return locWait;
+}
+
+/* bağlantılar */
+const pad=n=>String(n).padStart(2,'0');
+const localStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function coordOf(ep){if(ep.kind==='here')return S.here;if(ep.kind==='place'&&isFinite(ep.lat))return{lat:ep.lat,lon:ep.lon};return null}
+function textOf(ep){return ep.kind==='text'?ep.text:ep.kind==='place'?(ep.text||ep.name):''}
+const coordOnly=ep=>ep&&(ep.kind==='here'||(ep.kind==='place'&&!ep.q&&!ep.text));
+function belParam(ep,other){if(ep.kind==='place'&&ep.q)return encodeURIComponent(ep.q);if(ep.kind==='place'&&ep.osm&&coordOnly(other))return encodeURIComponent(ep.name);const c=coordOf(ep);if(c)return encodeURIComponent(`${c.lat},${c.lon},${label(ep)}`);return encodeURIComponent(textOf(ep))}
+function gParam(ep){const c=coordOf(ep);if(c)return `${c.lat},${c.lon}`;const t=textOf(ep);return encodeURIComponent(/denizli/i.test(t)?t:t+', Denizli')}
+function links(){
+  const f=S.from,t=S.to;if(!f||!t)return null;
+  let bel=`https://ulasim.denizli.bel.tr/nasil-giderim?nereden=${belParam(f,t)}&nereye=${belParam(t,f)}`;
+  if(S.mode!=='now'&&$('dt').value){bel+=`&saat=${encodeURIComponent($('dt').value)}`;if(S.mode==='arr')bel+='&varis=1'}
+  const gOrig=f.kind==='here'&&!S.here?'':`&origin=${gParam(f)}`;
+  const goo=`https://www.google.com/maps/dir/?api=1${gOrig}&destination=${gParam(t)}&travelmode=transit`;
+  const aOrig=f.kind==='here'&&!S.here?'':`saddr=${gParam(f)}&`;
+  const app=`https://maps.apple.com/?${aOrig}daddr=${gParam(t)}&dirflg=r`;
+  return{bel,goo,app};
+}
+
+/* yer arama: OpenStreetMap verisi, Photon (komoot) üzerinden; Denizli merkezine sınırlı */
+const GEO_BBOX='28.85,37.6,29.35,37.95';
+const geoCache=new Map();let geoTimer=null,geoSeq=0;
+const KIND={cafe:'Kafe',restaurant:'Restoran',fast_food:'Yemek',bus_stop:'Durak',hospital:'Hastane',clinic:'Klinik',pharmacy:'Eczane',school:'Okul',university:'Üniversite',college:'Okul',mall:'AVM',supermarket:'Market',station:'İstasyon',park:'Park',square:'Meydan',hotel:'Otel',bank:'Banka',townhall:'Kamu binası',place_of_worship:'İbadet yeri',residential:'Sokak',tertiary:'Cadde',secondary:'Cadde',primary:'Cadde'};
+function geoSearch(q){
+  const k=norm(q);if(geoCache.has(k))return Promise.resolve(geoCache.get(k));
+  return fetch('https://photon.komoot.io/api/?limit=7&lat=37.77&lon=29.08&bbox='+GEO_BBOX+'&q='+encodeURIComponent(q))
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(j=>{const seen=new Set();const out=[];for(const f of (j.features||[])){const pr=f.properties||{},c=f.geometry&&f.geometry.coordinates;if(!c||!pr.name)continue;const lat=+c[1],lon=+c[0];const key=pr.name+'|'+lat.toFixed(4)+lon.toFixed(4);if(seen.has(key))continue;seen.add(key);
+        const where=[pr.street,pr.district||pr.locality||pr.city].filter(Boolean).join(', ');const kind=KIND[pr.osm_value]||'';
+        out.push({ref:'o:'+(pr.osm_type||'')+(pr.osm_id||key),name:String(pr.name).slice(0,60),sub:[kind,where].filter(Boolean).join(' · '),lat:+lat.toFixed(6),lon:+lon.toFixed(6),osm:true})}
+      geoCache.set(k,out);return out});
+}
+let geoHits={};
+
+/* rehber: kategoriye göre seçilebilir yerler */
+const MAH={Pamukkale:'15 Mayıs,Akçapınar,Akdere,Akhan,Akköy,Aktepe,Anafartalar,Asmalıevler,Atalar,Bağbaşı,Belenardıç,Cankurtaran,Çeşmebaşı,Cumhuriyet,Deliktaş,Develi,Dokuzkavaklar,Eldenizli,Eymir,Fatih,Fesleğen,Gökpınar,Gölemezli,Goncalı,Gözler,Güzelköy,Güzelpınar,Haytabey,Hürriyet,İncilipınar,Irlıganlı,İstiklal,Kale,Kaplanlar,Karahayıt,Karakova,Karakurt,Karataş,Karşıyaka,Kavakbaşı,Kayıhan,Kervansaray,Kınıklı,Kocadere,Korucuk,Küçükdere,Kurtluca,Kuşpınar,Mehmetçik,Pamukkale,Pelitlibağ,Pınarkent,Siteler,Tekke,Topraklık,Uzunpınar,Yeniköy,Yukarışamlı,Yunusemre,Zeytinköy,Zümrüt'.split(','),Merkezefendi:'1200 Evler,Adalet,Akçeşme,Akkonak,Alpaslan,Altındere,Altıntop,Aşağışamlı,Bahçelievler,Barbaros,Barutçular,Başkarcı,Bereketler,Bozburun,Çakmak,Çeltikçi,Değirmenönü,Eskihisar,Gerzele,Göveçlik,Gültepe,Gümüşçay,Hacıeyüplü,Hallaçlar,Hisar,İlbade,Kadılar,Karahasanlı,Karaman,Kayalar,Kumkısık,Mehmet Akif Ersoy,Merkezefendi,Muratdede,Salihağa,Saraylar,Saruhan,Selçuk Bey,Şemikler,Servergazi,Sevindik,Sırakapılar,Şirinköy,Sümer,Üzerlik,Yeni,Yenişafak,Yenişehir,Yeşilyayla,Zafer'.split(',')};
+const CATS=[
+ {id:'mah',name:'Mahalleler',ic:'⌂'},
+ {id:'saglik',name:'Hastane ve sağlık',ic:'✚',qs:['[hospital]','hastane','[clinic]','tıp merkezi','aile sağlığı merkezi']},
+ {id:'egitim',name:'Üniversite ve okul',ic:'✎',qs:['[university]','fakülte','yüksekokulu','[college]','[school]','lisesi']},
+ {id:'kamu',name:'Kamu kurumları',ic:'⚑',qs:['[townhall]','belediye','[courthouse]','adliye','müdürlüğü','valilik','vergi dairesi','sgk','[police]','[post_office]','[library]']},
+ {id:'alis',name:'AVM ve çarşı',ic:'◫',qs:['[mall]','avm','[marketplace]','çarşı','pazar yeri','[supermarket]']},
+ {id:'ulasim',name:'Ulaşım',ic:'⇄',qs:['[bus_station]','otogar','aktarma merkezi','[station]','teleferik','havalimanı']},
+ {id:'gezi',name:'Park ve gezi',ic:'♣',qs:['[park]','meydanı','[museum]','[attraction]','[stadium]','spor salonu']},
+ {id:'yeme',name:'Kafe ve restoran',ic:'☕',qs:['[cafe]','kafe','[restaurant]','[fast_food]']},
+ {id:'otel',name:'Otel ve yurt',ic:'▤',qs:['[hotel]','yurdu','apart']}
+];
+const DIR_TTL=30*864e5;const dirMem={};const dirBusy={};
+const NOM='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=50&bounded=1&addressdetails=1&accept-language=tr&viewbox=28.99,37.87,29.18,37.70&q=';
+const SKIP=new Set(['bus_stop','platform','stop_position','residential','service','footway','path','administrative','neighbourhood','suburb','quarter','village','city','town']);
+function dirGet(id){
+  if(dirMem[id])return dirMem[id];
+  const c=load('dd_dir_'+id,null);if(c&&Array.isArray(c.items)&&Date.now()-c.t<DIR_TTL){dirMem[id]={items:c.items,done:true};return dirMem[id]}
+  return null;
+}
+async function dirLoad(id,onUpdate){
+  if(dirBusy[id])return;const cat=CATS.find(c=>c.id===id);if(!cat||!cat.qs)return;
+  dirBusy[id]=true;const st={items:[],done:false,err:0};dirMem[id]=st;const seen=new Set();
+  for(const q of cat.qs){
+    try{const r=await fetch(NOM+encodeURIComponent(q));if(!r.ok)throw new Error(r.status);const j=await r.json();
+      for(const x of j){const n=(x.name||'').trim();if(n.length<3||SKIP.has(x.type))continue;const k=norm(n);if(seen.has(k))continue;seen.add(k);
+        const a=x.address||{};st.items.push({name:n.slice(0,70),sub:[a.road,a.suburb||a.neighbourhood||a.quarter].filter(Boolean).join(', '),lat:+(+x.lat).toFixed(6),lon:+(+x.lon).toFixed(6)})}
+      st.items.sort((p,q2)=>p.name.localeCompare(q2.name,'tr'));onUpdate();
+    }catch(e){st.err++}
+    await new Promise(r=>setTimeout(r,1100));
+  }
+  st.done=true;dirBusy[id]=false;if(st.items.length)store('dd_dir_'+id,{t:Date.now(),items:st.items});onUpdate();
+}
+const mahEP=(n,ilce)=>({kind:'place',ref:'m:'+ilce+':'+n,name:n+' Mahallesi',q:n+' Mahallesi',text:n+' Mahallesi, '+ilce,sub:ilce});
+
+/* öneri listesi */
+function renderCat(which,box){
+  const cat=CATS.find(c=>c.id===S.cat);const f=norm($(which).value.trim());
+  const cur=S[which];const typed=cur&&cur.kind==='text'?f:'';
+  let h=`<button type="button" class="back" data-back="1"><span class="bub">‹</span><span>${esc(cat.name)}<small>Geri dönmek için dokun${typed?' · “'+esc($(which).value.trim())+'” içinde süzülüyor':' · kutuya yazarak süzebilirsin'}</small></span></button>`;
+  if(cat.id==='mah'){
+    for(const ilce of ['Pamukkale','Merkezefendi']){const ns=MAH[ilce].filter(n=>!typed||norm(n).includes(typed)).sort((a,b)=>a.localeCompare(b,'tr'));if(!ns.length)continue;
+      h+=`<div class="grp">${ilce}</div>`+ns.map(n=>`<button type="button" role="option" data-mah="${esc(ilce+'|'+n)}"><span class="bub">⌂</span><span>${esc(n)}<small>${ilce}</small></span></button>`).join('')}
+  }else{
+    let st=dirGet(cat.id);
+    if(!st){dirLoad(cat.id,()=>{if(S.cat===cat.id&&S.active===which)renderCat(which,box)});st=dirMem[cat.id]||{items:[],done:false}}
+    const items=st.items.filter(x=>!typed||norm(x.name).includes(typed)||norm(x.sub).includes(typed));
+    items.forEach((x,i)=>geoHits['d:'+cat.id+':'+x.lat+','+x.lon]=x);
+    h+=items.map(x=>`<button type="button" role="option" data-geo="${esc('d:'+cat.id+':'+x.lat+','+x.lon)}"><span class="bub">${cat.ic}</span><span>${esc(x.name)}<small>${esc(x.sub)}</small></span></button>`).join('');
+    if(!st.done)h+=`<div class="ld">Liste yükleniyor… İlk açılışta birkaç saniye sürer, sonra telefonda saklanır.</div>`;
+    else if(!items.length)h+=`<div class="ld">${st.err?'Liste şu an yüklenemedi, biraz sonra tekrar dene.':'Bu kategoride eşleşen yer yok.'}</div>`;
+  }
+  box.innerHTML=h;box.hidden=false;S.active=which;
+}
+function suggest(which){
+  const box=$(which==='from'?'sugFrom':'sugTo');
+  if(S.cat){renderCat(which,box);return}
+  const q=norm($(which).value.trim());
+  const cur=S[which];const typed=cur&&cur.kind==='text'?q:(q&&norm(label(cur))!==q?q:'');
+  const ps=allPlaces().filter(p=>!typed||norm(p.name).includes(typed)||norm(p.sub||'').includes(typed));
+  const rs=recents.filter(r=>!typed||norm(r).includes(typed)).filter(r=>!ps.some(p=>norm(p.name)===norm(r))).slice(0,5);
+  let h=`<button type="button" role="option" data-pick="here"><span class="bub">◎</span><span>Konumum<small>Telefonun konumu</small></span></button>`;
+  if(!typed)h+=`<div class="lab">Listeden seç</div><div class="cats">${CATS.map(c=>`<button type="button" data-cat="${c.id}"><span aria-hidden="true">${c.ic}</span>${esc(c.name)}</button>`).join('')}</div>`;
+  if(ps.length)h+=`<div class="lab">Kayıtlı yerler</div>`+ps.map(p=>`<button type="button" role="option" data-pick="${esc(p.ref)}"><span class="bub">${p.preset?'★':'♥'}</span><span>${esc(p.name)}<small>${esc(p.sub||'')}</small></span></button>`).join('');
+  const rp=recentPlaces.filter(r=>!typed||norm(r.name).includes(typed)).filter(r=>!ps.some(p=>norm(p.name)===norm(r.name))).slice(0,4);
+  rp.forEach(r=>geoHits['o:'+r.lat+','+r.lon]=r);
+  if(rs.length||rp.length)h+=`<div class="lab">Son aramalar</div>`+rp.map(r=>`<button type="button" role="option" data-geo="${esc('o:'+r.lat+','+r.lon)}"><span class="bub">↺</span><span>${esc(r.name)}<small>${esc(r.sub||'')}</small></span></button>`).join('')+rs.map(r=>`<button type="button" role="option" data-recent="${esc(r)}"><span class="bub">↺</span><span>${esc(r)}</span></button>`).join('');
+  const raw=$(which).value.trim();
+  if(typed&&raw.length>=3)h+=`<div class="lab">Denizli'de yerler</div><div id="geoRes"><div class="ld">Aranıyor…</div></div>`;
+  if(typed)h+=`<div class="lab">Bulamadıysan</div><button type="button" role="option" data-free="1"><span class="bub">⌕</span><span>“${esc(raw)}”<small>Yazdığın gibi belediye planlayıcısına gönder</small></span></button>`;
+  box.innerHTML=h;box.hidden=false;S.active=which;
+  clearTimeout(geoTimer);
+  if(typed&&raw.length>=3){const seq=++geoSeq;geoTimer=setTimeout(()=>{geoSearch(raw).then(res=>{if(seq!==geoSeq||S.active!==which)return;const el=$('geoRes');if(!el)return;
+      res.forEach(r=>geoHits[r.ref]=r);
+      el.innerHTML=res.length?res.map(r=>`<button type="button" role="option" data-geo="${esc(r.ref)}"><span class="bub">⌖</span><span>${esc(r.name)}<small>${esc(r.sub)}</small></span></button>`).join(''):`<div class="ld">Denizli'de bu adla bir yer bulunamadı. Mahalle, cadde ya da yakındaki bir yerin adını dene.</div>`;
+    },()=>{if(seq!==geoSeq)return;const el=$('geoRes');if(el)el.innerHTML='<div class="ld">Yer araması şu an yanıt vermiyor. Yazdığını belediye planlayıcısına gönderebilirsin.</div>'})},350)}
+}
+function closeSug(){$('sugFrom').hidden=true;$('sugTo').hidden=true;S.active=null;S.cat=null}
+function pick(which,ep){
+  S[which]=ep;$(which).value=label(ep);closeSug();
+  if(which==='from')store('dd_fromEP',ep.kind==='text'?{kind:'text',text:ep.text}:ep);
+  if(ep.kind==='here')locate().then(render,e=>{setMsg(e.message,true);render()});
+  if(which==='from'&&!S.to)$('to').focus();
+  render();
+}
+function onSugClick(which,e){
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cat){S.cat=b.dataset.cat;if(S[which]&&S[which].kind!=='text'){$(which).value='';S[which]=null}suggest(which);$(which).focus();return}
+  if(b.dataset.back){S.cat=null;suggest(which);$(which).focus();return}
+  if(b.dataset.mah){const [ilce,n]=b.dataset.mah.split('|');S.cat=null;return pick(which,mahEP(n,ilce))}
+  if(b.dataset.pick==='here')return pick(which,{kind:'here'});
+  if(b.dataset.pick){const p=allPlaces().find(x=>x.ref===b.dataset.pick);if(p)pick(which,placeEP(p));return}
+  if(b.dataset.geo){const r=geoHits[b.dataset.geo];S.cat=null;if(r){const ep=placeEP({...r,osm:true,ref:'o:'+r.lat+','+r.lon});recentPlaces=[{name:r.name,sub:r.sub,lat:r.lat,lon:r.lon},...recentPlaces.filter(x=>!(x.lat===r.lat&&x.lon===r.lon))].slice(0,8);store('dd_recentPlaces',recentPlaces);pick(which,ep)}return}
+  if(b.dataset.recent)return pick(which,{kind:'text',text:b.dataset.recent});
+  if(b.dataset.free){const t=$(which).value.trim();if(t)pick(which,{kind:'text',text:t})}
+}
+for(const w of ['from','to']){
+  const inp=$(w);
+  inp.addEventListener('focus',()=>{if(S.active!==w)S.cat=null;inp.select();suggest(w)});
+  inp.addEventListener('input',()=>{const t=inp.value.trim();S[w]=t?{kind:'text',text:t}:null;suggest(w);render()});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const g=document.querySelector('#geoRes [data-geo]');if(g&&S.active===w&&(!S[w]||S[w].kind==='text')){g.click();if(w==='from')$('to').focus();else inp.blur();return}const t=inp.value.trim();if(t&&(!S[w]||S[w].kind==='text'))pick(w,{kind:'text',text:t});else closeSug();if(w==='from')$('to').focus();else inp.blur()}if(e.key==='Escape'){closeSug();inp.blur()}});
+  $(w==='from'?'sugFrom':'sugTo').addEventListener('mousedown',e=>e.preventDefault());
+  $(w==='from'?'sugFrom':'sugTo').addEventListener('click',e=>{e.stopPropagation();onSugClick(w,e)});
+  inp.addEventListener('click',()=>{if($(w==='from'?'sugFrom':'sugTo').hidden)suggest(w)});
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.field'))closeSug()});
+document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const w=b.dataset.clear;S[w]=null;$(w).value='';$(w).focus();render()}));
+$('swap').addEventListener('click',()=>{[S.from,S.to]=[S.to,S.from];$('from').value=label(S.from);$('to').value=label(S.to);render()});
+
+/* zaman */
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;if(S.mode!=='now'&&!$('dt').value){const d=new Date();d.setMinutes(d.getMinutes()+15);$('dt').value=localStr(d)}render()});
+$('dt').addEventListener('change',render);
+
+/* rota butonları */
+function remember(){for(const ep of [S.from,S.to]){if(ep&&ep.kind==='text'){recents=[ep.text,...recents.filter(r=>norm(r)!==norm(ep.text))].slice(0,8)}}store('dd_recents',recents)}
+$('go').addEventListener('click',async e=>{
+  const a=e.target.closest('a');if(!a)return;
+  remember();
+  if(S.from&&S.from.kind==='here'&&!S.here&&a.dataset.k==='bel'){e.preventDefault();try{await locate();render();location.href=links().bel}catch(err){setMsg(err.message,true)}}
+});
+
+/* favoriler */
+function canSave(ep){if(!ep)return false;if(ep.kind==='place'&&ep.ref&&ep.ref.startsWith('m:'))return!favs.some(f=>f.text&&norm(f.text)===norm(ep.text));if(ep.kind==='place'&&ep.osm)return!favs.some(f=>isFinite(f.lat)&&Math.abs(f.lat-ep.lat)<1e-5&&Math.abs(f.lon-ep.lon)<1e-5);if(ep.kind==='text')return!favs.some(f=>f.text&&norm(f.text)===norm(ep.text));if(ep.kind==='here')return !!S.here;return false}
+function saveFav(which,name){
+  const ep=S[which];if(!ep||!name.trim())return;
+  const f={id:'f'+Date.now().toString(36),name:name.trim().slice(0,40)};
+  if(ep.kind==='text')f.text=ep.text;
+  else if(ep.kind==='place'&&ep.osm){f.lat=ep.lat;f.lon=ep.lon}
+  else if(ep.kind==='place'&&ep.ref&&ep.ref.startsWith('m:')){f.text=ep.q}
+  else if(ep.kind==='here'){if(!S.here){locate().then(()=>saveFav(which,name),e=>setMsg(e.message,true));return}f.lat=S.here.lat;f.lon=S.here.lon}
+  favs.push(f);store('dd_favs',favs);
+  S[which]=placeEP({...f,ref:'f:'+f.id});$(which).value=f.name;S.naming=null;setMsg(`“${f.name}” kayıtlı yerlere eklendi.`);render();
+}
+$('save').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.name){S.naming=b.dataset.name;render();const i=$('nameInp');if(i){const ep=S[S.naming];if(ep&&ep.kind==='place'&&ep.osm)i.value=ep.name;i.focus();i.select()}return}
+  if(b.dataset.ok){saveFav(S.naming,$('nameInp').value);return}
+  if(b.dataset.cancel){S.naming=null;render()}
+});
+$('save').addEventListener('keydown',e=>{if(e.target.id==='nameInp'){if(e.key==='Enter'){e.preventDefault();saveFav(S.naming,e.target.value)}if(e.key==='Escape'){S.naming=null;render()}}});
+
+$('places').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const ref=b.closest('[data-ref]').dataset.ref;
+  const p=allPlaces().find(x=>x.ref===ref);if(!p)return;
+  if(b.dataset.a==='to')return pick('to',placeEP(p));
+  if(b.dataset.a==='from')return pick('from',placeEP(p));
+  if(b.dataset.a==='ren'){S.renaming=ref;S.confirmDel=null;render();const i=$('renInp');if(i){i.focus();i.select()}return}
+  if(b.dataset.a==='renok'){const v=$('renInp').value.trim();if(v){const f=favs.find(x=>'f:'+x.id===ref);f.name=v.slice(0,40);store('dd_favs',favs);for(const w of ['from','to'])if(S[w]&&S[w].ref===ref){S[w].name=f.name;$(w).value=f.name}}S.renaming=null;render();return}
+  if(b.dataset.a==='rencancel'){S.renaming=null;render();return}
+  if(b.dataset.a==='del'){if(S.confirmDel!==ref){S.confirmDel=ref;render();return}favs=favs.filter(x=>'f:'+x.id!==ref);store('dd_favs',favs);for(const w of ['from','to'])if(S[w]&&S[w].ref===ref){S[w]=null;$(w).value=''}S.confirmDel=null;render()}
+});
+$('places').addEventListener('keydown',e=>{if(e.target.id==='renInp'&&e.key==='Enter'){e.preventDefault();$('places').querySelector('[data-a=renok]').click()}});
+$('recent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rp!=null){const r=recentPlaces[+b.dataset.rp];if(r)pick('to',placeEP({...r,ref:'o:'+r.lat+','+r.lon,osm:true}));return}pick('to',{kind:'text',text:b.dataset.r})});
+
+/* favorileri paylaş */
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+$('share').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s==='open'){S.shareOpen=!S.shareOpen;render();return}
+  if(b.dataset.s==='copy'){const url=$('shareUrl').textContent;try{await navigator.clipboard.writeText(url);b.textContent='Kopyalandı'}catch(er){b.textContent='Bağlantıyı elle kopyala'}}
+});
+function checkImport(){
+  const m=location.hash.match(/^#fav=([A-Za-z0-9_-]+)$/);if(!m)return;
+  let inc=[];try{inc=clean(JSON.parse(b64d(m[1])))}catch(e){}
+  const fresh=inc.filter(x=>!favs.some(f=>norm(f.name)===norm(x.name)));
+  const ban=$('importBanner');
+  const clear=()=>{ban.innerHTML='';history.replaceState(null,'',location.pathname)};
+  if(!fresh.length){clear();return}
+  ban.innerHTML=`<div class="banner">Bu bağlantıda ${fresh.length} kayıtlı yer var: <b></b><div class="b"><button type="button" id="impYes">Ekle</button><button type="button" class="no" id="impNo">Ekleme</button></div></div>`;
+  ban.querySelector('b').textContent=fresh.map(f=>f.name).join(', ');
+  $('impYes').onclick=()=>{favs=[...favs,...fresh.map(f=>({...f,id:'f'+Math.random().toString(36).slice(2,8)}))];store('dd_favs',favs);clear();render()};
+  $('impNo').onclick=clear;
+}
+
+/* hazır yer eşleştirme: hazır yer seçildiyse ya da Konumum bir hazır yere 350 m'den yakınsa */
+function distM(a,b){const R=6371000,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function presetId(ep){
+  if(!ep)return null;
+  if(ep.kind==='place'&&ep.ref&&ep.ref.startsWith('p:'))return ep.ref.slice(2);
+  const c=coordOf(ep);if(!c)return null;
+  let best=null,bd=350;for(const p of PRESETS){const d=distM(c,p);if(d<bd){bd=d;best=p.id}}return best;
+}
+const hm=x=>{x=((x%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
+function baseTime(){
+  if(S.mode!=='now'&&$('dt').value){const d=new Date($('dt').value);if(!isNaN(d))return{d,min:d.getHours()*60+d.getMinutes(),fixed:true}}
+  const d=new Date();return{d,min:d.getHours()*60+d.getMinutes(),fixed:false};
+}
+function renderInfo(){
+  const a=presetId(S.from),b=presetId(S.to);
+  const info=a&&b?INFO[a+'>'+b]:null;
+  if(!S.from||!S.to){$('res').innerHTML='';return false}
+  if(!info){
+    $('res').innerHTML=a&&b&&a===b?'':`<div class="none">Bu rota için durak ve otobüs bilgisi sitede kayıtlı değil. Aşağıdaki <b>Canlı rota</b> belediyenin planlayıcısında açılır.</div>`;
+    return false;
+  }
+  const bt=baseTime(),t=bt.min,wk=[0,6].includes(bt.d.getDay());
+  let cand;
+  if(S.mode==='arr'&&bt.fixed){cand=info.opts.flatMap(o=>(o.times||[]).filter(x=>x+o.ride<=t).map(x=>({o,x}))).sort((p,q)=>q.x-p.x).slice(0,4).reverse()}
+  else cand=info.opts.flatMap(o=>(o.times||[]).filter(x=>x>=t).map(x=>({o,x}))).sort((p,q)=>p.x-q.x);
+  const first=S.mode==='arr'&&bt.fixed?cand[cand.length-1]:cand[0];
+  const o=first?first.o:info.opts[0];
+  let sign;
+  if(first){
+    const dk=first.x-t;
+    const when=bt.fixed?`<b>${hm(first.x)}</b> · varış ~${hm(first.x+o.ride)}`:`<b>${dk===0?'şimdi':dk+' dk'}</b> · ${hm(first.x)}`;
+    sign=`<div class="sign"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${when}</div><div class="es">${S.mode==='arr'&&bt.fixed?'Seçtiğin saate yetişen son sefer · ':''}tarifeye göre, tahmini</div></div>`;
+  }else{
+    sign=`<div class="sign${o.times?' dim':''}"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${o.times?'Bu saatten sonra sefer yok':esc(o.freq)}</div><div class="es">${o.times?'Canlı rotadan başka seçeneklere bak':'Saat listesi yok, canlı rotaya bak'}</div></div>`;
+  }
+  const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span></li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol>`;
+  const rest=(S.mode==='arr'&&bt.fixed?cand.slice(0,-1):cand.slice(1)).slice(0,6);
+  const next=rest.map(c=>`<div>${hm(c.x)}<small>${esc(c.o.no)}${bt.fixed?'':' · '+(c.x-t)+' dk'}</small></div>`).join('');
+  $('res').innerHTML=sign+(wk?`<div class="tip">Seçili gün hafta sonu; saatler hafta içi tarifesine göre, farklı olabilir.</div>`:'')+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${S.mode==='arr'&&bt.fixed?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'');
+  return true;
+}
+
+/* çizim */
+function render(){
+  for(const w of ['from','to'])$(w==='from'?'fFrom':'fTo').classList.toggle('has',!!$(w).value);
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  $('dt').hidden=S.mode==='now';
+  // kaydet
+  let sv='';
+  if(S.naming){sv=`<div class="namer"><input id="nameInp" type="text" maxlength="40" placeholder="Bu yere bir isim ver (örn. Okul)" aria-label="Kayıtlı yer adı"><button class="chipbtn" type="button" data-ok="1">Kaydet</button><button class="chipbtn" type="button" data-cancel="1">Vazgeç</button></div>`}
+  else{for(const w of ['from','to'])if(canSave(S[w]))sv+=`<button class="chipbtn" type="button" data-name="${w}">♡ ${w==='from'?'Nereden':'Nereye'} kısmını kaydet</button>`}
+  const keep=S.naming&&$('nameInp')?$('nameInp').value:null;
+  $('save').innerHTML=sv;if(keep!=null&&$('nameInp'))$('nameInp').value=keep;
+  // butonlar
+  const L=links();
+  const hasInfo=renderInfo();
+  if(!L){$('go').innerHTML=`<button class="primary" type="button" disabled style="opacity:.55">${!S.to?'Nereye gideceğini seç':'Nereden çıkacağını seç'}</button>`}
+  else $('go').innerHTML=`<a href="${L.bel}" target="_blank" rel="noopener" data-k="bel">${hasInfo?'Canlı durumu kontrol et':'Canlı rotayı göster'} <span class="live"><i></i>CANLI</span></a><div class="row2"><a href="${L.goo}" target="_blank" rel="noopener" data-k="goo">Google Haritalar</a><a href="${L.app}" target="_blank" rel="noopener" data-k="app">Apple Haritalar</a></div>`;
+  const bothCoord=L&&[S.from,S.to].every(ep=>coordOnly(ep)&&!ep.osm);
+  if(bothCoord&&!$('msg').textContent)setMsg('Planlayıcı açılınca “Güzergah Bul”a bas.');
+  // ipucu
+  // yerler
+  const ps=allPlaces();
+  $('places').innerHTML=ps.map(p=>{
+    const ref=esc(p.ref);
+    if(S.renaming===p.ref)return `<div class="pc" data-ref="${ref}"><div class="ren"><input id="renInp" type="text" maxlength="40" value="${esc(p.name)}" aria-label="Yeni isim"></div><div class="act"><button type="button" data-a="renok">Kaydet</button><button type="button" data-a="rencancel">Vazgeç</button></div></div>`;
+    return `<div class="pc" data-ref="${ref}"><button class="nm" type="button" data-a="to" aria-label="${esc(p.name)}: buraya git"><span class="bub">${p.preset?'★':'♥'}</span><span>${esc(p.name)}<small>${esc(p.sub||'')}</small></span></button><div class="act"><button type="button" data-a="to">Buraya</button><button type="button" data-a="from">Buradan</button>${p.preset?'':`<button type="button" data-a="ren">Adı</button><button type="button" class="del" data-a="del">${S.confirmDel===p.ref?'Emin misin?':'Sil'}</button>`}</div></div>`;
+  }).join('')+(favs.length?'':`<p class="empty">Aradığın bir yeri “♡ kaydet” ile buraya ekleyebilirsin.</p>`);
+  // paylaş
+  if(favs.length){
+    const url=location.origin+location.pathname+'#fav='+b64e(JSON.stringify(favs.map(f=>({name:f.name,text:f.text,lat:f.lat,lon:f.lon}))));
+    $('share').innerHTML=`<button class="chipbtn" type="button" data-s="open">${S.shareOpen?'Paylaşımı kapat':'Kayıtlı yerlerimi başka telefona gönder'}</button>`+(S.shareOpen?`<code id="shareUrl"></code><button class="chipbtn" type="button" data-s="copy">Bağlantıyı kopyala</button>`:'');
+    if(S.shareOpen)$('shareUrl').textContent=url;
+  }else $('share').innerHTML='';
+  // son aramalar
+  $('recentH').hidden=!recents.length&&!recentPlaces.length;
+  $('recent').innerHTML=recentPlaces.slice(0,5).map((r,i)=>`<button type="button" data-rp="${i}">${esc(r.name)}</button>`).join('')+recents.slice(0,4).map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('');
+}
+
+$('from').value=label(S.from);
+if(S.from.kind==='here'&&navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate().then(render,()=>{})}).catch(()=>{})}
+
+/* tanıtım penceresi */
+const intro=$('intro');let lastFocus=null;
+function openIntro(){lastFocus=document.activeElement;closeSug();intro.hidden=false;document.body.classList.add('lock');$('introX').focus()}
+function closeIntro(){intro.hidden=true;document.body.classList.remove('lock');store('dd_intro',1);if(lastFocus&&lastFocus.focus&&lastFocus!==document.body)lastFocus.focus()}
+$('introX').addEventListener('click',closeIntro);$('introOk').addEventListener('click',closeIntro);
+intro.addEventListener('click',e=>{if(e.target===intro)closeIntro()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!intro.hidden)closeIntro()});
+$('helpBtn').addEventListener('click',openIntro);
+if(!load('dd_intro',0)&&!/^#fav=/.test(location.hash))openIntro();
+checkImport();
+render();
+setInterval(()=>{if(!S.active&&!S.naming&&!S.renaming)render()},30000);
+}
+</script>
+</body>
+</html>

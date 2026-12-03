@@ -1,0 +1,38 @@
+# Denizli Durak
+
+Denizli'de otobüsle nasıl gidileceğini bulmak için kişisel sayfa. Google ve Apple Haritalar'daki gibi Nereden / Nereye kutuları, kayıtlı yerler ve canlı rota bağlantısı.
+
+- Adres: https://alterosberkay.github.io/durak/
+- Yayın: GitHub Pages, `main` dalının kökünden; her gönderimde kendiliğinden güncellenir.
+- Neden GitHub Pages: Cloudflare Pages'in `pages.dev` alan adı Türkiye'de bazı internet sağlayıcılarında erişime kapalı (TFF kararı, Kasım 2025). Eski adres durak-x75k6tm.pages.dev bu yüzden mobil veride açılmıyordu.
+
+## Nasıl çalışır
+
+- **Tanıtım penceresi:** İlk açılışta "Nasıl kullanılır?" penceresi çıkar (sağ üstte ✕ veya "Anladım, başlayalım" ile kapanır, bir daha kendiliğinden açılmaz). Başlıktaki **?** düğmesi pencereyi tekrar açar.
+
+- **Rotayı göster (CANLI):** Denizli Büyükşehir'in resmî planlayıcısını (ulasim.denizli.bel.tr/nasil-giderim) seçilen başlangıç, varış ve saatle açar. Oradaki «Canlı» süreler belediyenin araç takibinden gelir. Hazır yerler planlayıcıya yer adıyla gönderilir; böylece planlayıcı aramayı kendiliğinden başlatır. İki uç da koordinat olursa (Konumum + konumla kaydedilmiş favori) planlayıcıda “Güzergah Bul”a basmak gerekir.
+- **Google Haritalar / Apple Haritalar:** Aynı rotayı toplu taşıma modunda bu uygulamalarda açar (yedek; Denizli verileri zayıf olabilir).
+- **Yer arama:** Kutulara 3 harf yazınca Denizli içindeki yerler (kafe, durak, hastane, cadde…) OpenStreetMap verisinden, Photon (komoot) servisiyle aranır; ücretsiz ve anahtarsızdır, yalnızca yazılan metin bu servise gider. Seçilen yer favorilere eklenebilir ve son aramalarda tutulur. Bulunamazsa yazılan metin olduğu gibi belediye planlayıcısına gönderilebilir.
+- **Listeden seç:** Kutuya dokununca kategoriler çıkar: Mahalleler (Pamukkale 61, Merkezefendi 50; Vikipedi listesi, sitede gömülü), Hastane ve sağlık, Üniversite ve okul, Kamu kurumları, AVM ve çarşı, Ulaşım, Park ve gezi, Kafe ve restoran, Otel ve yurt. Kategori listeleri ilk açılışta OpenStreetMap/Nominatim'den çekilir (kategori başına birkaç saniye, sorgular arası 1 sn), sonra 30 gün telefonda saklanır. Liste, kutuya yazılanla süzülür. Kategori başına sorgu başına en fazla 50 sonuç geldiği için listeler her yeri kapsamaz; olmayan yer için yazarak arama kullanılır.
+- **Zaman:** Şimdi, Kalkış saati veya Varış saati. Saat yalnızca belediye planlayıcısına iletilir; Google/Apple bağlantıları saat almıyor.
+- **Kayıtlı yerler:** 4 hazır yer (Hasan Tekin Ada Lisesi durağı, Forum Çamlık, Otogar, Pamukkale Nüfus Müdürlüğü) + kullanıcının isim verdiği favoriler. Favoriler, son aramalar ve son "Nereden" seçimi telefonun tarayıcısında (localStorage) tutulur.
+- **Favorileri paylaş:** "Kayıtlı yerlerimi başka telefona gönder" bir bağlantı üretir (`#fav=…`). Bağlantıyı açan telefon, yerleri eklemek isteyip istemediğini sorar.
+- **Sitede durak ve otobüs bilgisi (canlı değil):** Hazır yerler arasındaki 6 rotada (Hasan Tekin Ada ↔ Forum Çamlık / Otogar / Nüfus Müdürlüğü) sonuç sitenin içinde gösterilir: hat numarası, otobüsün alın yazısı, hangi duraktan ve hangi taraftan binileceği, nerede inileceği, tarifeye göre sıradaki otobüs ve sonraki geçişler. Kalkış/Varış saati seçilirse saatler ona göre hesaplanır. "Konumum" bir hazır yere 350 m'den yakınsa o yer sayılır. Bu rotalarda belediye bağlantısı "Canlı durumu kontrol et" olarak ikinci planda kalır.
+- **Tema:** Sağ üstte Otomatik / Açık / Koyu seçimi; tercih telefonda saklanır.
+
+## Sınırlar
+
+- Belediye veri paylaşımı yapmıyor (Aralık 2026'da soruldu, olumsuz yanıt). Sayfa belediyenin veri servisine istek atmaz; canlı veri yalnızca resmî planlayıcı açıldığında görülür.
+- Serbest yazılan yerleri belediye planlayıcısı kendi listesindeki en yakın eşleşmeye çevirir; açılınca başlangıç ve varışı kontrol et.
+
+## Durum
+
+- [x] Nereden / Nereye, yer değiştirme, Konumum, zaman seçimi
+- [x] Kayıtlı yerler: ekle, yeniden adlandır, sil, başka telefona gönder
+- [x] Pastel sarı tema, Otomatik / Açık / Koyu seçimi
+- [x] Hazır rotalarda site içi durak, hat ve tarife bilgisi
+- [x] Denizli içi yer arama (OpenStreetMap / Photon)
+- [x] Kategorili "Listeden seç" menüsü (mahalleler + 8 kategori)
+- [x] İlk açılışta tanıtım penceresi, ? ile tekrar açılır
+- [ ] Belediye planlayıcısını site içinde açmak: denendi, iframe içinde rota dolmuyor; yapılmadı
+- [ ] Kalkış öncesi bildirim / hatırlatma (fikir)
