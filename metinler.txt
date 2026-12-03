@@ -9,16 +9,16 @@
 #  - Kaydedince (Commit changes) site 1-2 dakikada güncellenir.
 
 # Sayfanın en üstündeki büyük başlık
-baslik: Nasıl giderim?
+baslik: Nasıl Giderim?
 
 # Nereye gideceğini seç butonunun altındaki silik satır
-imza: 2026 || designed by alteros, tüm hakları karıma aittir.
+imza: 2026 || designed by alteros. Tüm hakları karıma aittir ♥.
 
 # Kayıtlı yerler bölümünün başlığı
-kayitli_baslik: Kayıtlı yerler
+kayitli_baslik: Kayıtlı Yerler
 
 # Açılış penceresi: başlık
-tanitim_baslik: Nasıl kullanılır?
+tanitim_baslik: Nasıl Kullanılır?
 
 # Açılış penceresi: başlığın altındaki cümle
 tanitim_giris: Denizli'de hangi otobüse, hangi duraktan binileceğini bulmak için. Kısaca:
@@ -30,7 +30,7 @@ adim1_baslik: Nereden ve Nereye'yi seç
 adim1_metin: Kutuya dokun: *Konumum*, kayıtlı yerler, son aramalar ve *Listeden seç* (mahalleler, hastaneler, okullar, AVM'ler…) çıkar. Listede yoksa yaz; Denizli'deki yerler ada göre bulunur (ör. “mackbear”). ⇅ ile iki ucu yer değiştirirsin.
 
 # Açılış penceresi: 2. adımın başlığı
-adim2_baslik: Zamanı seç
+adim2_baslik: Zamanı Seç
 
 # Açılış penceresi: 2. adımın açıklaması
 adim2_metin: *Şimdi*, belli bir saatte *Kalkış* ya da belli bir saatte *Varış*.
@@ -57,7 +57,11 @@ adim5_metin: Bir yeri seçince çıkan *♡ kaydet* ile isim verip ekle. Kayıtl
 tanitim_ipucu: En önemli ipucu: aynı numaralı otobüs iki yönde de geçer. Binmeden önce **otobüsün alnındaki yazıya** bak. Ana ekrana eklemek için Safari'de Paylaş → Ana Ekrana Ekle. Bir kez açtıktan sonra kayıtlı rotalar internetsiz de çalışır.
 
 # Açılış penceresi: alttaki kapatma butonu
-tanitim_buton: Anladım, başlayalım
+tanitim_buton: Anladım, Başlayalım!
 
 # Sayfanın en altındaki küçük açıklama
-alt_yazi: Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir. Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir. Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur. Kaynak: ulasim.denizli.bel.tr. Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.
+alt_yazi: Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir.
+Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir.
+Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur.
+Kaynak: ulasim.denizli.bel.tr.
+Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.
