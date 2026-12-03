@@ -398,7 +398,8 @@ async function geoSearch(q){
   lists.sort((a,b)=>a.length-b.length);
   const out=[],seen=new Set();
   for(let i=0;out.length<7&&lists.some(l=>l[i]);i++)for(const l of lists){const r=l[i];if(r&&!seen.has(r.ref)){seen.add(r.ref);out.push({...r,sub:'Yakın eşleşme · '+r.sub})}if(out.length>=7)break}
-  return out;
+  out.sort((a,b)=>b.sc-a.sc);
+  return out.map(r=>r.sc>=toks.length?{...r,sub:r.sub.replace('Yakın eşleşme · ','')}:r);
 }
 let geoHits={};
 
