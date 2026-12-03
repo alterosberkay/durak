@@ -17,7 +17,8 @@ Denizli'de otobüsle nasıl gidileceğini bulmak için kişisel sayfa. Google ve
 - **Zaman:** Şimdi, Kalkış saati veya Varış saati. Saat yalnızca belediye planlayıcısına iletilir; Google/Apple bağlantıları saat almıyor.
 - **Kayıtlı yerler:** 4 hazır yer (Hasan Tekin Ada Lisesi durağı, Forum Çamlık, Otogar, Pamukkale Nüfus Müdürlüğü) + kullanıcının isim verdiği favoriler. Favoriler, son aramalar ve son "Nereden" seçimi telefonun tarayıcısında (localStorage) tutulur.
 - **Favorileri paylaş:** "Kayıtlı yerlerimi başka telefona gönder" bir bağlantı üretir (`#fav=…`). Bağlantıyı açan telefon, yerleri eklemek isteyip istemediğini sorar.
-- **Sitede durak ve otobüs bilgisi (canlı değil):** Hazır yerler arasındaki 6 rotada (Hasan Tekin Ada ↔ Forum Çamlık / Otogar / Nüfus Müdürlüğü) sonuç sitenin içinde gösterilir: hat numarası, otobüsün alın yazısı, hangi duraktan ve hangi taraftan binileceği, nerede inileceği, tarifeye göre sıradaki otobüs ve sonraki geçişler. Kalkış/Varış saati seçilirse saatler ona göre hesaplanır. "Konumum" bir hazır yere 350 m'den yakınsa o yer sayılır. Bu rotalarda belediye bağlantısı "Canlı durumu kontrol et" olarak ikinci planda kalır.
+- **Sitede durak ve otobüs bilgisi (canlı değil):** Hazır yerler arasındaki 6 rotada (Hasan Tekin Ada ↔ Forum Çamlık / Otogar / Nüfus Müdürlüğü) sonuç sitenin içinde gösterilir: hat numarası, otobüsün alın yazısı, hangi duraktan ve hangi taraftan binileceği, nerede inileceği, tarifeye göre sıradaki otobüs ve sonraki geçişler. Kalkış/Varış saati seçilirse saatler ona göre hesaplanır. Hafta içi ve hafta sonu (cumartesi/pazar) tarifeleri ayrı; bayram tarifeleri dahil değil. "Durağa yürü" bağlantıları Google veya Apple Haritalar'ı yürüme modunda binilecek durağa açar. Son sefere 90 dakikadan az kalınca "Son otobüse az kaldı" uyarısı çıkar, son sefer listede işaretlenir. "Konumum" bir hazır yere 350 m'den yakınsa o yer sayılır. Bu rotalarda belediye bağlantısı "Canlı durumu kontrol et" olarak ikinci planda kalır.
+- **İnternetsiz çalışma:** `sw.js` (service worker) sayfayı ve yazı tiplerini telefonda saklar. İnternet yokken site açılır, hazır rotalar ve saatler çalışır; canlı rota, yer arama ve kategori listeleri (ilk kez açılanlar) internet ister. Sayfa önce ağdan güncel sürümü dener.
 - **Tema:** Sağ üstte Otomatik / Açık / Koyu seçimi; tercih telefonda saklanır.
 
 ## Sınırlar
@@ -34,5 +35,14 @@ Denizli'de otobüsle nasıl gidileceğini bulmak için kişisel sayfa. Google ve
 - [x] Denizli içi yer arama (OpenStreetMap / Photon)
 - [x] Kategorili "Listeden seç" menüsü (mahalleler + 8 kategori)
 - [x] İlk açılışta tanıtım penceresi, ? ile tekrar açılır
+- [x] Durağa yürüme bağlantıları
+- [x] Hafta sonu tarifeleri (180, 150; 190 için sıklık)
+- [x] İnternetsiz çalışma
+- [x] Son otobüs uyarısı
+- [ ] Yeni hazır rotalar (kullanıcıdan bilgi bekleniyor)
+
+## Tarife kaynağı
+
+ulasim.denizli.bel.tr/hat/180, /hat/150, /hat/190 sayfalarındaki kalkış saatleri, Aralık 2026. Durak geçiş saatleri kalkış saatine sabit süre eklenerek hesaplanır. Tarifeler birkaç ayda bir kontrol edilmeli.
 - [ ] Belediye planlayıcısını site içinde açmak: denendi, iframe içinde rota dolmuyor; yapılmadı
 - [ ] Kalkış öncesi bildirim / hatırlatma (fikir)

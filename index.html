@@ -137,12 +137,19 @@ ol.steps li.bus::before{background:#E0A400;border-color:#E0A400}
 .modal .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:20px;display:grid;place-items:center}
 .modal .ok{margin-top:14px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);font:800 18px 'Barlow Semi Condensed',sans-serif}
 body.lock{overflow:hidden}
+.walk{display:block;margin-top:4px;font-size:14px}
+.walk a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 2px;display:inline-block}
+.times div.last{border-color:#E0A400;border-width:2px}
+.tarife{color:var(--mut);font-size:12.5px;margin:10px 2px 0}
+.offline{background:var(--warn);color:var(--warnInk);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.offline[hidden]{display:none}
 .foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
 @media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="offline" id="offline" role="status" hidden>İnternet yok. Kayıtlı rotalar ve saatler çalışır; canlı rota, yer arama ve listeler internet gelince açılır.</div>
   <div id="importBanner"></div>
   <div class="top"><h1><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3" fill="#F4CC4A" stroke="currentColor" stroke-width="1.8"/><path d="M4 11h16M8 21l1-3m7 3-1-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor"/></svg>Nasıl giderim?</h1>
     <div class="tools"><button type="button" class="help" id="helpBtn" aria-label="Nasıl kullanılır?" title="Nasıl kullanılır?">?</button>
@@ -191,7 +198,7 @@ body.lock{overflow:hidden}
   <h2 id="recentH" hidden>Son aramalar</h2>
   <div class="recent" id="recent"></div>
 
-  <p class="foot">Durak, otobüs ve saat bilgisi belediyenin hafta içi tarifesinden hesaplanır, tahminidir. Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir. Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur. Kaynak: ulasim.denizli.bel.tr. Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.</p>
+  <p class="foot">Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir. Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir. Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur. Kaynak: ulasim.denizli.bel.tr. Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.</p>
 </div>
 <div class="ov" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introH">
   <div class="modal">
@@ -201,11 +208,11 @@ body.lock{overflow:hidden}
     <ol>
       <li><b>Nereden ve Nereye'yi seç</b><span>Kutuya dokun: <i>Konumum</i>, kayıtlı yerler, son aramalar ve <i>Listeden seç</i> (mahalleler, hastaneler, okullar, AVM'ler…) çıkar. Listede yoksa yaz; Denizli'deki yerler ada göre bulunur (ör. “mackbear”). ⇅ ile iki ucu yer değiştirirsin.</span></li>
       <li><b>Zamanı seç</b><span><i>Şimdi</i>, belli bir saatte <i>Kalkış</i> ya da belli bir saatte <i>Varış</i>.</span></li>
-      <li><b>Hazır rotalarda cevap burada</b><span>Hasan Tekin Ada Lisesi durağı ile Forum Çamlık, Otogar ve Nüfus Müdürlüğü arasında hangi hat, otobüsün alnında ne yazması gerektiği, hangi taraftan binileceği, nerede inileceği ve sıradaki otobüsler sitede gösterilir. Saatler belediyenin tarifesinden hesaplanır, tahminidir.</span></li>
+      <li><b>Hazır rotalarda cevap burada</b><span>Hasan Tekin Ada Lisesi durağı ile Forum Çamlık, Otogar ve Nüfus Müdürlüğü arasında hangi hat, otobüsün alnında ne yazması gerektiği, hangi taraftan binileceği, nerede inileceği ve sıradaki otobüsler sitede gösterilir. <i>Durağa yürü</i> ile doğru tarafa yürüme yolunu açarsın. Saatler belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir; son otobüse az kalınca uyarır.</span></li>
       <li><b>Canlı durum için sarı buton</b><span><i>Canlı rotayı göster</i>, rotayı belediyenin resmî planlayıcısında açar; oradaki <i>canlı</i> süreler otobüslerin gerçek konumundan gelir. Google ve Apple Haritalar yedek olarak durur.</span></li>
       <li><b>Sık gittiğin yerleri kaydet</b><span>Bir yeri seçince çıkan <i>♡ kaydet</i> ile isim verip ekle. Kayıtlı yerlerini <i>başka telefona gönder</i> ile karşı tarafa yollayabilirsin.</span></li>
     </ol>
-    <div class="note">En önemli ipucu: aynı numaralı otobüs iki yönde de geçer. Binmeden önce <b>otobüsün alnındaki yazıya</b> bak. Ana ekrana eklemek için Safari'de Paylaş → Ana Ekrana Ekle.</div>
+    <div class="note">En önemli ipucu: aynı numaralı otobüs iki yönde de geçer. Binmeden önce <b>otobüsün alnındaki yazıya</b> bak. Ana ekrana eklemek için Safari'de Paylaş → Ana Ekrana Ekle. Bir kez açtıktan sonra kayıtlı rotalar internetsiz de çalışır.</div>
     <button type="button" class="ok" id="introOk">Anladım, başlayalım</button>
   </div>
 </div>
@@ -222,33 +229,42 @@ const every=(a,b,step,off)=>{const r=[];for(let x=m2(a);x<=m2(b);x+=step)r.push(
 const list=(arr,off)=>arr.map(t=>m2(t)+off);
 const U150=['07:10','09:10','11:10','13:10','15:10','16:10','17:10','18:10','19:10'];
 const O150=['06:30','08:00','10:10','12:10','14:10','15:10','16:10','17:10','18:10'];
-/* Hafta içi tarifesinden (ulasim.denizli.bel.tr, Aralık 2026) hesaplanmış durak geçişleri. Tahminidir. */
+const U150we=['07:10','09:10','11:10','13:10','15:10','17:10'];
+const O150we=['06:30','07:45','10:10','12:10','14:10','16:10','18:10'];
+const TARIFE='Aralık 2026';
+/* Durak geçişleri belediyenin hat tarifelerinden (ulasim.denizli.bel.tr/hat/…, Aralık 2026) hesaplandı; tahminidir.
+   wd: hafta içi, we: cumartesi ve pazar (bu hatlarda iki gün aynı). Bayram/tatil tarifeleri dahil değil. */
+const ST={h1665:[37.746571,29.105048],f118:[37.753015,29.091606],o708:[37.785724,29.090412],h148:[37.747644,29.105137],m14:[37.778606,29.085048]};
 const INFO={
  'durak>forum':{opts:[
-   {no:'180',head:'ADALET AKM',stop:'Hasan Tekin Ada Lisesi (1665)',side:'Durağın şehir merkezine giden tarafı',off:'Forum Çamlık',ride:6,after:'AVM\'ye ~280 m yürü',times:every('06:00','23:30',30,2)},
-   {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',side:'Aynı taraf',off:'Forum Çamlık',ride:7,after:'AVM\'ye ~280 m yürü',times:list(U150,4)}],
+   {no:'180',head:'ADALET AKM',stop:'Hasan Tekin Ada Lisesi (1665)',at:ST.h1665,side:'Durağın şehir merkezine giden tarafı',off:'Forum Çamlık',ride:6,after:'AVM\'ye ~280 m yürü',times:{wd:every('06:00','23:30',30,2),we:every('06:00','23:30',30,2)}},
+   {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',at:ST.h1665,side:'Aynı taraf',off:'Forum Çamlık',ride:7,after:'AVM\'ye ~280 m yürü',times:{wd:list(U150,4),we:list(U150we,4)}}],
    warn:'Önünde ÜNİVERSİTE yazan 180 ya da 150\'ye binme; karşı duraktan geçer, ters yöne gider.'},
  'forum>durak':{opts:[
-   {no:'180',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:every('06:00','23:30',30,35)},
-   {no:'150',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:list(O150,22)}],
+   {no:'180',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',at:ST.f118,side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:{wd:every('06:00','23:30',30,35),we:every('06:00','23:30',30,35)}},
+   {no:'150',head:'ÜNİVERSİTE',stop:'Forum Çamlık (118)',at:ST.f118,side:'AVM\'nin karşı tarafı',off:'Hasan Tekin Ada Lisesi',ride:6,after:'',times:{wd:list(O150,22),we:list(O150we,22)}}],
    warn:'Gelirken indiğin duraktan değil, yolun karşısındakinden bin. Alın yazısı ÜNİVERSİTE olmalı.'},
  'durak>otogar':{opts:[
-   {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',side:'Durağın şehir merkezine giden tarafı',off:'Otogar (son durak)',ride:30,after:'Terminal hemen yanında',times:list(U150,4)}],
+   {no:'150',head:'OTOGAR',stop:'Hasan Tekin Ada Lisesi (1665)',at:ST.h1665,side:'Durağın şehir merkezine giden tarafı',off:'Otogar (son durak)',ride:30,after:'Terminal hemen yanında',times:{wd:list(U150,4),we:list(U150we,4)}}],
    alt:'150 kaçarsa: aynı duraktan ADALET AKM yazan 180\'e bin, Denizli Lisesi\'nde in, OTOGAR yazan 380\'e geç (~37 dk).',
    warn:'150 1–2 saatte bir geçer; otobüs saatinden en az 50 dk önce yola çık.'},
  'otogar>durak':{opts:[
-   {no:'150',head:'ÜNİVERSİTE',stop:'Otogar şehir içi peronları (708)',side:'Terminalden ~130 m',off:'Hasan Tekin Ada Lisesi',ride:29,after:'',times:list(O150,0)}],
+   {no:'150',head:'ÜNİVERSİTE',stop:'Otogar şehir içi peronları (708)',at:ST.o708,side:'Terminalden ~130 m',off:'Hasan Tekin Ada Lisesi',ride:29,after:'',times:{wd:list(O150,0),we:list(O150we,0)}}],
    alt:'150 yoksa: Otogar Kavşağı durağından (20) Üniversite Bağbaşı yazan 300\'e bin, Polis Evi\'nde in (~31 dk).',
    warn:'OTOGAR yazan 150 terminale geliyordur; ÜNİVERSİTE yazanı bekle.'},
  'durak>nufus':{opts:[
-   {no:'190',head:'ŞEHİR HASTANESİ',stop:'Hüseyin Yılmaz Caddesi (148)',side:'Hasan Tekin Ada durağının ~150 m kuzeyi',off:'Merkez Bankası',ride:20,after:'Müdürlüğe ~570 m, 7 dk yürü',times:null,freq:'Hafta içi 15–30 dakikada bir'}],
-   alt:'Alternatif: Yaptırma ve Yaşatma İlkokulu durağından (116) ŞEHİR HASTANESİ yazan 320, Merkez Bankası\'nda in.',
-   warn:'Bu yön için Hasan Tekin Ada durağı değil, Hüseyin Yılmaz Caddesi durağı. Müdürlük hafta içi 08:00–12:00 / 13:00–17:00.'},
+   {no:'190',head:'ŞEHİR HASTANESİ',stop:'Hüseyin Yılmaz Caddesi (148)',at:ST.h148,side:'Hasan Tekin Ada durağının ~150 m kuzeyi',off:'Merkez Bankası',ride:20,after:'Müdürlüğe ~570 m, 7 dk yürü',times:null,freq:{wd:'Hafta içi 15–30 dakikada bir',sat:'Cumartesi 20–30 dakikada bir',sun:'Pazar yarım saatte bir'}}],
+   alt:'Alternatif: Yaptırma ve Yaşatma İlkokulu durağından (116) ŞEHİR HASTANESİ yazan 320, Merkez Bankası\'nda in. 190\'a 192 ve 193 de takviye yapar.',
+   warn:'Bu yön için Hasan Tekin Ada durağı değil, Hüseyin Yılmaz Caddesi durağı. Müdürlük hafta içi 08:00–12:00 / 13:00–17:00, hafta sonu kapalı.'},
  'nufus>durak':{opts:[
-   {no:'190',head:'YENİYOL',stop:'Maliye (14)',side:'Müdürlükten ~550 m',off:'Hüseyin Yılmaz Caddesi',ride:16,after:'Hasan Tekin Ada durağı ~150 m güneyde',times:null,freq:'Hafta içi 15–30 dakikada bir'}],
+   {no:'190',head:'YENİYOL',stop:'Maliye (14)',at:ST.m14,side:'Müdürlükten ~550 m',off:'Hüseyin Yılmaz Caddesi',ride:16,after:'Hasan Tekin Ada durağı ~150 m güneyde',times:null,freq:{wd:'Hafta içi 15–30 dakikada bir',sat:'Cumartesi 20–30 dakikada bir',sun:'Pazar yarım saatte bir'}}],
    alt:'Alternatif: aynı duraktan ÜNİVERSİTE yazan 320, Yaptırma ve Yaşatma İlkokulu\'nda in.',
    warn:'190\'ın iki yönü de aynı numarayla geçer; alın yazısında YENİYOL olmalı.'}
 };
+const dayKind=d=>{const g=d.getDay();return g===0?'sun':g===6?'sat':'wd'};
+const timesFor=(o,d)=>!o.times?null:(dayKind(d)==='wd'?o.times.wd:o.times.we);
+const freqFor=(o,d)=>!o.freq?'':o.freq[dayKind(d)]||o.freq.wd;
+const dayLabel=d=>({wd:'hafta içi',sat:'cumartesi',sun:'pazar'})[dayKind(d)];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -515,6 +531,12 @@ function baseTime(){
   if(S.mode!=='now'&&$('dt').value){const d=new Date($('dt').value);if(!isNaN(d))return{d,min:d.getHours()*60+d.getMinutes(),fixed:true}}
   const d=new Date();return{d,min:d.getHours()*60+d.getMinutes(),fixed:false};
 }
+function walkLinks(at){
+  if(!at)return '';
+  const g=`https://www.google.com/maps/dir/?api=1&destination=${at[0]},${at[1]}&travelmode=walking`;
+  const a=`https://maps.apple.com/?daddr=${at[0]},${at[1]}&dirflg=w`;
+  return `<span class="walk">Durağa yürü: <a href="${g}" target="_blank" rel="noopener">Google</a> · <a href="${a}" target="_blank" rel="noopener">Apple</a></span>`;
+}
 function renderInfo(){
   const a=presetId(S.from),b=presetId(S.to);
   const info=a&&b?INFO[a+'>'+b]:null;
@@ -523,24 +545,33 @@ function renderInfo(){
     $('res').innerHTML=a&&b&&a===b?'':`<div class="none">Bu rota için durak ve otobüs bilgisi sitede kayıtlı değil. Aşağıdaki <b>Canlı rota</b> belediyenin planlayıcısında açılır.</div>`;
     return false;
   }
-  const bt=baseTime(),t=bt.min,wk=[0,6].includes(bt.d.getDay());
+  const bt=baseTime(),t=bt.min,day=bt.d;
+  const arr=S.mode==='arr'&&bt.fixed;
+  const all=info.opts.flatMap(o=>(timesFor(o,day)||[]).map(x=>({o,x})));
   let cand;
-  if(S.mode==='arr'&&bt.fixed){cand=info.opts.flatMap(o=>(o.times||[]).filter(x=>x+o.ride<=t).map(x=>({o,x}))).sort((p,q)=>q.x-p.x).slice(0,4).reverse()}
-  else cand=info.opts.flatMap(o=>(o.times||[]).filter(x=>x>=t).map(x=>({o,x}))).sort((p,q)=>p.x-q.x);
-  const first=S.mode==='arr'&&bt.fixed?cand[cand.length-1]:cand[0];
+  if(arr)cand=all.filter(c=>c.x+c.o.ride<=t).sort((p,q)=>q.x-p.x).slice(0,4).reverse();
+  else cand=all.filter(c=>c.x>=t).sort((p,q)=>p.x-q.x);
+  const first=arr?cand[cand.length-1]:cand[0];
   const o=first?first.o:info.opts[0];
+  const hasTimes=!!timesFor(o,day);
+  const lastX=all.length?Math.max(...all.map(c=>c.x)):null;
+  const lastC=lastX!=null?all.find(c=>c.x===lastX):null;
   let sign;
   if(first){
     const dk=first.x-t;
     const when=bt.fixed?`<b>${hm(first.x)}</b> · varış ~${hm(first.x+o.ride)}`:`<b>${dk===0?'şimdi':dk+' dk'}</b> · ${hm(first.x)}`;
-    sign=`<div class="sign"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${when}</div><div class="es">${S.mode==='arr'&&bt.fixed?'Seçtiğin saate yetişen son sefer · ':''}tarifeye göre, tahmini</div></div>`;
+    const isLast=!arr&&first.x===lastX;
+    sign=`<div class="sign"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${when}</div><div class="es">${arr?'Seçtiğin saate yetişen son sefer · ':''}${isLast?'<b>Bugünün son seferi</b> · ':''}${dayLabel(day)} tarifesine göre, tahmini</div></div>`;
   }else{
-    sign=`<div class="sign${o.times?' dim':''}"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${o.times?'Bu saatten sonra sefer yok':esc(o.freq)}</div><div class="es">${o.times?'Canlı rotadan başka seçeneklere bak':'Saat listesi yok, canlı rotaya bak'}</div></div>`;
+    sign=`<div class="sign${hasTimes?' dim':''}"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${hasTimes?(arr?'Bu saate yetişen sefer yok':'Bugün başka sefer yok'):esc(freqFor(o,day))}</div><div class="es">${hasTimes?(lastC&&!arr?'Son sefer '+hm(lastC.x)+' idi ('+esc(lastC.o.no)+'). ':'')+'Canlı rotadan başka seçeneklere bak':'Saat listesi yok, canlı rotaya bak'}</div></div>`;
   }
-  const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span></li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol>`;
-  const rest=(S.mode==='arr'&&bt.fixed?cand.slice(0,-1):cand.slice(1)).slice(0,6);
-  const next=rest.map(c=>`<div>${hm(c.x)}<small>${esc(c.o.no)}${bt.fixed?'':' · '+(c.x-t)+' dk'}</small></div>`).join('');
-  $('res').innerHTML=sign+(wk?`<div class="tip">Seçili gün hafta sonu; saatler hafta içi tarifesine göre, farklı olabilir.</div>`:'')+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${S.mode==='arr'&&bt.fixed?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'');
+  // son otobüs uyarısı: şimdi modunda, son sefere 90 dk'dan az kaldıysa
+  let lastWarn='';
+  if(!arr&&first&&lastC&&first.x!==lastX&&lastX-t<=90)lastWarn=`<div class="tip"><b>Son otobüse az kaldı</b><p>Bugün bu rotadaki son sefer ${hm(lastX)} (${esc(lastC.o.no)} · ${esc(lastC.o.head)}). Kaçırırsan canlı rotadan başka hatlara bak.</p></div>`;
+  const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span>${walkLinks(o.at)}</li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol>`;
+  const rest=(arr?cand.slice(0,-1):cand.slice(1)).slice(0,6);
+  const next=rest.map(c=>`<div${!arr&&c.x===lastX?' class="last"':''}>${hm(c.x)}<small>${esc(c.o.no)}${bt.fixed?'':' · '+(c.x-t)+' dk'}${!arr&&c.x===lastX?' · son':''}</small></div>`).join('');
+  $('res').innerHTML=sign+lastWarn+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${arr?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'')+`<p class="tarife">Tarife: ${TARIFE} · ${dayLabel(day)}. Bayram ve özel günlerde saatler değişebilir.</p>`;
   return true;
 }
 
@@ -593,6 +624,10 @@ intro.addEventListener('click',e=>{if(e.target===intro)closeIntro()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!intro.hidden)closeIntro()});
 $('helpBtn').addEventListener('click',openIntro);
 if(!load('dd_intro',0)&&!/^#fav=/.test(location.hash))openIntro();
+/* internetsiz çalışma */
+function netState(){$('offline').hidden=navigator.onLine!==false}
+addEventListener('online',netState);addEventListener('offline',netState);netState();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 checkImport();
 render();
 setInterval(()=>{if(!S.active&&!S.naming&&!S.renaming)render()},30000);
