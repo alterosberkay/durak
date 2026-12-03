@@ -561,13 +561,13 @@ function renderInfo(){
     const dk=first.x-t;
     const when=bt.fixed?`<b>${hm(first.x)}</b> · varış ~${hm(first.x+o.ride)}`:`<b>${dk===0?'şimdi':dk+' dk'}</b> · ${hm(first.x)}`;
     const isLast=!arr&&first.x===lastX;
-    sign=`<div class="sign"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${when}</div><div class="es">${arr?'Seçtiğin saate yetişen son sefer · ':''}${isLast?'<b>Bugünün son seferi</b> · ':''}${dayLabel(day)} tarifesine göre, tahmini</div></div>`;
+    sign=`<div class="sign"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${when}</div><div class="es">${arr?'Seçtiğin saate yetişen son sefer · ':''}${isLast?'<b>Günün son seferi</b> · ':''}${dayLabel(day)} tarifesine göre, tahmini</div></div>`;
   }else{
-    sign=`<div class="sign${hasTimes?' dim':''}"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${hasTimes?(arr?'Bu saate yetişen sefer yok':'Bugün başka sefer yok'):esc(freqFor(o,day))}</div><div class="es">${hasTimes?(lastC&&!arr?'Son sefer '+hm(lastC.x)+' idi ('+esc(lastC.o.no)+'). ':'')+'Canlı rotadan başka seçeneklere bak':'Saat listesi yok, canlı rotaya bak'}</div></div>`;
+    sign=`<div class="sign${hasTimes?' dim':''}"><div class="no">${esc(o.no)}</div><div class="hd">${esc(o.head)}<small>Otobüsün alnında bu yazmalı</small></div><div class="wh">${hasTimes?(arr?'Bu saate yetişen sefer yok':(bt.fixed?'Bu saatten sonra sefer yok':'Bugün başka sefer yok')):esc(freqFor(o,day))}</div><div class="es">${hasTimes?(lastC&&!arr?'Günün son seferi '+hm(lastC.x)+' ('+esc(lastC.o.no)+'). ':'')+'Canlı rotadan başka seçeneklere bak':'Saat listesi yok, canlı rotaya bak'}</div></div>`;
   }
   // son otobüs uyarısı: şimdi modunda, son sefere 90 dk'dan az kaldıysa
   let lastWarn='';
-  if(!arr&&first&&lastC&&first.x!==lastX&&lastX-t<=90)lastWarn=`<div class="tip"><b>Son otobüse az kaldı</b><p>Bugün bu rotadaki son sefer ${hm(lastX)} (${esc(lastC.o.no)} · ${esc(lastC.o.head)}). Kaçırırsan canlı rotadan başka hatlara bak.</p></div>`;
+  if(!arr&&first&&lastC&&first.x!==lastX&&lastX-t<=90)lastWarn=`<div class="tip"><b>Son otobüse az kaldı</b><p>${bt.fixed?'O gün':'Bugün'} bu rotadaki son sefer ${hm(lastX)} (${esc(lastC.o.no)} · ${esc(lastC.o.head)}). Kaçırırsan canlı rotadan başka hatlara bak.</p></div>`;
   const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span>${walkLinks(o.at)}</li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol>`;
   const rest=(arr?cand.slice(0,-1):cand.slice(1)).slice(0,6);
   const next=rest.map(c=>`<div${!arr&&c.x===lastX?' class="last"':''}>${hm(c.x)}<small>${esc(c.o.no)}${bt.fixed?'':' · '+(c.x-t)+' dk'}${!arr&&c.x===lastX?' · son':''}</small></div>`).join('');
