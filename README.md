@@ -25,6 +25,8 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 - **Google Haritalar / Apple Haritalar:** Aynı rotayı toplu taşıma modunda bu uygulamalarda açar (yedek; Denizli verileri zayıf olabilir).
 - **Yer arama:** Kutulara 3 harf yazınca Denizli içindeki yerler (kafe, durak, hastane, cadde…) OpenStreetMap verisinden, Photon (komoot) servisiyle aranır; ücretsiz ve anahtarsızdır, yalnızca yazılan metin bu servise gider. Seçilen yer favorilere eklenebilir ve son aramalarda tutulur. Bulunamazsa yazılan metin olduğu gibi belediye planlayıcısına gönderilebilir.
 - **Listeden seç:** Kutuya dokununca kategoriler çıkar: Mahalleler (Pamukkale 61, Merkezefendi 50; Vikipedi listesi, sitede gömülü), Hastane ve sağlık, Üniversite ve okul, Kamu kurumları, AVM ve çarşı, Ulaşım, Park ve gezi, Kafe ve restoran, Otel ve yurt. Kategori listeleri ilk açılışta OpenStreetMap/Nominatim'den çekilir (kategori başına birkaç saniye, sorgular arası 1 sn), sonra 30 gün telefonda saklanır. Liste, kutuya yazılanla süzülür. Kategori başına sorgu başına en fazla 50 sonuç geldiği için listeler her yeri kapsamaz; olmayan yer için yazarak arama kullanılır.
+- **Daha akıllı arama:** Yazılan metnin tamamı bulunamazsa kelimeler tek tek aranır; diğer kelimeleri adresinde geçen sonuçlar öne alınır, "Yakın eşleşme" diye işaretlenir (ör. "çamlık mackbear" → MackBear Cofee Co, Kınıklı).
+- **Haritadan seç:** Kutu açılınca Konumum'un altındaki seçenek. Leaflet + OpenStreetMap haritasında dokunulan nokta hedef/başlangıç olur, adı Photon ile bulunur ("… yakını"). Belediye planlayıcısı en yakın durağı ve yürüme yolunu kendisi hesaplar. Nokta favorilere kaydedilebilir. Konumum + haritadan nokta seçilirse iki uç da koordinat olduğu için planlayıcıda "Güzergah Bul"a basmak gerekir.
 - **Zaman:** Şimdi, Kalkış saati veya Varış saati. Saat yalnızca belediye planlayıcısına iletilir; Google/Apple bağlantıları saat almıyor.
 - **Kayıtlı yerler:** 4 hazır yer (Hasan Tekin Ada Lisesi durağı, Forum Çamlık, Otogar, Pamukkale Nüfus Müdürlüğü) + kullanıcının isim verdiği favoriler. Favoriler, son aramalar ve son "Nereden" seçimi telefonun tarayıcısında (localStorage) tutulur.
 - **Favorileri paylaş:** "Kayıtlı yerlerimi başka telefona gönder" bir bağlantı üretir (`#fav=…`). Bağlantıyı açan telefon, yerleri eklemek isteyip istemediğini sorar.
@@ -32,8 +34,7 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 - **İnternetsiz çalışma:** `sw.js` (service worker) sayfayı ve yazı tiplerini telefonda saklar. İnternet yokken site açılır, hazır rotalar ve saatler çalışır; canlı rota, yer arama ve kategori listeleri (ilk kez açılanlar) internet ister. Sayfa önce ağdan güncel sürümü dener.
 - **Görünüm:** Başlıkta Alteros logosu (`alteros-logo.png`, Alteros Link'in `web/static/alteros-512.png` dosyasından 96 px). "Nereye gideceğini seç" butonu ile Kayıtlı yerler arasında sayfayla birlikte kayan, silik renkli "2026 || designed by alteros" satırı.
 - **Ana ekran ikonu:** `apple-touch-icon.png` (180 px, iPhone), `icon-192.png` / `icon-512.png` ve `manifest.json` (Android ve diğerleri). Alteros piksel logosu (yazı + kâğıt uçak), beyaz zeminde ortalanmış. iPhone ikonu ana ekrana eklenirken bir kez alır; ikon değişirse ana ekrandan silip yeniden eklemek gerekir.
-- **Hat seçme:** Site içi kartın üstünde "En yakın" ve rotadaki her hat için bir düğme var (ör. 180 · 4 dk, 150 · 22 dk). Hat seçilince kart, adımlar ve sonraki geçişler o hatta göre gösterilir.
-- **Diğer hatlar:** Forum Çamlık ↔ Hasan Tekin Ada rotalarında sitede saati olmayan hatlar da listelenir (Forum'dan dönüş: 340, 120, 300, 110; gidiş: 110, 300, 450): alın yazısı, durak, nerede inileceği ve durağa yürüme bağlantısı. Saatleri canlı planlayıcıda görülür.
+- **Diğer hatlar:** Site içi kart her zaman en hızlı (en erken gelen) seçeneği gösterir; hat seçme düğmesi yoktur. Forum Çamlık ↔ Hasan Tekin Ada rotalarında sitede saati olmayan hatlar kapalı bir "Başka otobüsler de var" bölümünde listelenir (Forum'dan dönüş: 340, 120, 300, 110; gidiş: 110, 300, 450): alın yazısı, durak, nerede inileceği ve durağa yürüme bağlantısı. Saatleri canlı planlayıcıda görülür.
 - **Tema:** Sağ üstte Otomatik / Açık / Koyu seçimi; tercih telefonda saklanır.
 
 ## Sınırlar
@@ -54,7 +55,8 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 - [x] Hafta sonu tarifeleri (180, 150; 190 için sıklık)
 - [x] İnternetsiz çalışma
 - [x] Son otobüs uyarısı
-- [x] Kartta hat seçme, diğer hatlar listesi
+- [x] Kartta diğer hatlar listesi (kapalı bölüm); hat seçme düğmeleri kullanıcı isteğiyle kaldırıldı
+- [x] Haritadan seç, kelime kelime arama
 - [ ] 340, 120, 300, 110, 450 için site içi saatler
 - [ ] Yeni hazır rotalar (kullanıcıdan bilgi bekleniyor)
 

@@ -162,6 +162,14 @@ body.lock{overflow:hidden}
 .oth strong{display:block;font-weight:600}
 .oth span{display:block;color:var(--mut);font-size:14px}
 .onote{font-size:13px;color:var(--mut);margin:2px 2px 0}
+.mapm{max-width:640px}
+.map{height:min(55vh,440px);border-radius:14px;overflow:hidden;background:var(--soft);margin-top:4px}
+.maplab{min-height:1.3em;margin:8px 2px 0;font-size:14.5px}
+.ok[disabled]{opacity:.5}
+.leaflet-container{font:13px Barlow,sans-serif}
+details.more{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 15px 'Barlow Semi Condensed',sans-serif}
+details.more .others{margin:0 0 12px}
 .foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
 @media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -219,6 +227,16 @@ body.lock{overflow:hidden}
   <div class="recent" id="recent"></div>
 
   <p class="foot" data-t="alt_yazi">Durak, otobüs ve saat bilgisi belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir. Canlı rota, Denizli Büyükşehir'in resmî planlayıcısında açılır; oradaki «Canlı» süreler araç takibinden gelir. Kayıtlı yerlerin ve son aramaların yalnızca bu telefonda tutulur. Kaynak: ulasim.denizli.bel.tr. Yer araması ve kategori listeleri: © OpenStreetMap katkıcıları, Photon (komoot) ve Nominatim; aranan metin yalnızca bu servise gider.</p>
+</div>
+<div class="ov" id="mapOv" hidden role="dialog" aria-modal="true" aria-labelledby="mapH">
+  <div class="modal mapm">
+    <button type="button" class="x" id="mapX" aria-label="Kapat">✕</button>
+    <h2 id="mapH">Haritadan seç</h2>
+    <p class="lead" id="mapHint">Gitmek istediğin yere dokun. Otobüs rotası en yakın duraktan hesaplanır, kalan yolu yürürsün.</p>
+    <div id="map" class="map"></div>
+    <p class="maplab" id="mapLab"></p>
+    <button type="button" class="ok" id="mapOk" disabled>Bu noktayı seç</button>
+  </div>
 </div>
 <div class="ov" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introH">
   <div class="modal">
@@ -360,7 +378,7 @@ function links(){
 const GEO_BBOX='28.85,37.6,29.35,37.95';
 const geoCache=new Map();let geoTimer=null,geoSeq=0;
 const KIND={cafe:'Kafe',restaurant:'Restoran',fast_food:'Yemek',bus_stop:'Durak',hospital:'Hastane',clinic:'Klinik',pharmacy:'Eczane',school:'Okul',university:'Üniversite',college:'Okul',mall:'AVM',supermarket:'Market',station:'İstasyon',park:'Park',square:'Meydan',hotel:'Otel',bank:'Banka',townhall:'Kamu binası',place_of_worship:'İbadet yeri',residential:'Sokak',tertiary:'Cadde',secondary:'Cadde',primary:'Cadde'};
-function geoSearch(q){
+function photonQ(q){
   const k=norm(q);if(geoCache.has(k))return Promise.resolve(geoCache.get(k));
   return fetch('https://photon.komoot.io/api/?limit=7&lat=37.77&lon=29.08&bbox='+GEO_BBOX+'&q='+encodeURIComponent(q))
     .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
@@ -368,6 +386,21 @@ function geoSearch(q){
         const where=[pr.street,pr.district||pr.locality||pr.city].filter(Boolean).join(', ');const kind=KIND[pr.osm_value]||'';
         out.push({ref:'o:'+(pr.osm_type||'')+(pr.osm_id||key),name:String(pr.name).slice(0,60),sub:[kind,where].filter(Boolean).join(' · '),lat:+lat.toFixed(6),lon:+lon.toFixed(6),osm:true})}
       geoCache.set(k,out);return out});
+}
+/* Tam eşleşme yoksa kelimeleri tek tek dener; diğer kelimeler adreste geçiyorsa öne alır */
+async function geoSearch(q){
+  const full=await photonQ(q);if(full.length)return full;
+  const toks=[...new Set(norm(q).split(/[\s,]+/).filter(w=>w.length>=3))];
+  if(toks.length<2)return full;
+  const merged=new Map();
+  for(const tk of toks.slice(0,3)){
+    let res=[];try{res=await photonQ(tk)}catch(e){}
+    for(const r of res){
+      const hay=norm(r.name+' '+r.sub);let sc=0;for(const t2 of toks)if(hay.includes(t2))sc++;
+      const prev=merged.get(r.ref);if(!prev||prev.sc<sc)merged.set(r.ref,{...r,sc});
+    }
+  }
+  return [...merged.values()].filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,7).map(r=>({...r,sub:(r.sc<toks.length?'Yakın eşleşme · ':'')+r.sub}));
 }
 let geoHits={};
 
@@ -433,7 +466,7 @@ function suggest(which){
   const cur=S[which];const typed=cur&&cur.kind==='text'?q:(q&&norm(label(cur))!==q?q:'');
   const ps=allPlaces().filter(p=>!typed||norm(p.name).includes(typed)||norm(p.sub||'').includes(typed));
   const rs=recents.filter(r=>!typed||norm(r).includes(typed)).filter(r=>!ps.some(p=>norm(p.name)===norm(r))).slice(0,5);
-  let h=`<button type="button" role="option" data-pick="here"><span class="bub">◎</span><span>Konumum<small>Telefonun konumu</small></span></button>`;
+  let h=`<button type="button" role="option" data-pick="here"><span class="bub">◎</span><span>Konumum<small>Telefonun konumu</small></span></button><button type="button" role="option" data-map="1"><span class="bub">⌖</span><span>Haritadan seç<small>Listede olmayan bir yeri haritada işaretle</small></span></button>`;
   if(!typed)h+=`<div class="lab">Listeden seç</div><div class="cats">${CATS.map(c=>`<button type="button" data-cat="${c.id}"><span aria-hidden="true">${c.ic}</span>${esc(c.name)}</button>`).join('')}</div>`;
   if(ps.length)h+=`<div class="lab">Kayıtlı yerler</div>`+ps.map(p=>`<button type="button" role="option" data-pick="${esc(p.ref)}"><span class="bub">${p.preset?'★':'♥'}</span><span>${esc(p.name)}<small>${esc(p.sub||'')}</small></span></button>`).join('');
   const rp=recentPlaces.filter(r=>!typed||norm(r.name).includes(typed)).filter(r=>!ps.some(p=>norm(p.name)===norm(r.name))).slice(0,4);
@@ -446,7 +479,7 @@ function suggest(which){
   clearTimeout(geoTimer);
   if(typed&&raw.length>=3){const seq=++geoSeq;geoTimer=setTimeout(()=>{geoSearch(raw).then(res=>{if(seq!==geoSeq||S.active!==which)return;const el=$('geoRes');if(!el)return;
       res.forEach(r=>geoHits[r.ref]=r);
-      el.innerHTML=res.length?res.map(r=>`<button type="button" role="option" data-geo="${esc(r.ref)}"><span class="bub">⌖</span><span>${esc(r.name)}<small>${esc(r.sub)}</small></span></button>`).join(''):`<div class="ld">Denizli'de bu adla bir yer bulunamadı. Mahalle, cadde ya da yakındaki bir yerin adını dene.</div>`;
+      el.innerHTML=res.length?res.map(r=>`<button type="button" role="option" data-geo="${esc(r.ref)}"><span class="bub">⌖</span><span>${esc(r.name)}<small>${esc(r.sub)}</small></span></button>`).join(''):`<div class="ld">Denizli'de bu adla bir yer bulunamadı. Aşağıdan <b>Haritadan seç</b> ile noktayı işaretleyebilirsin.</div>`;
     },()=>{if(seq!==geoSeq)return;const el=$('geoRes');if(el)el.innerHTML='<div class="ld">Yer araması şu an yanıt vermiyor. Yazdığını belediye planlayıcısına gönderebilirsin.</div>'})},350)}
 }
 function closeSug(){$('sugFrom').hidden=true;$('sugTo').hidden=true;S.active=null;S.cat=null}
@@ -459,6 +492,7 @@ function pick(which,ep){
 }
 function onSugClick(which,e){
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.map){closeSug();openMap(which);return}
   if(b.dataset.cat){S.cat=b.dataset.cat;if(S[which]&&S[which].kind!=='text'){$(which).value='';S[which]=null}suggest(which);$(which).focus();return}
   if(b.dataset.back){S.cat=null;suggest(which);$(which).focus();return}
   if(b.dataset.mah){const [ilce,n]=b.dataset.mah.split('|');S.cat=null;return pick(which,mahEP(n,ilce))}
@@ -494,12 +528,12 @@ $('go').addEventListener('click',async e=>{
 });
 
 /* favoriler */
-function canSave(ep){if(!ep)return false;if(ep.kind==='place'&&ep.ref&&ep.ref.startsWith('m:'))return!favs.some(f=>f.text&&norm(f.text)===norm(ep.text));if(ep.kind==='place'&&ep.osm)return!favs.some(f=>isFinite(f.lat)&&Math.abs(f.lat-ep.lat)<1e-5&&Math.abs(f.lon-ep.lon)<1e-5);if(ep.kind==='text')return!favs.some(f=>f.text&&norm(f.text)===norm(ep.text));if(ep.kind==='here')return !!S.here;return false}
+function canSave(ep){if(!ep)return false;if(ep.kind==='place'&&ep.pin)return!favs.some(f=>isFinite(f.lat)&&Math.abs(f.lat-ep.lat)<1e-5&&Math.abs(f.lon-ep.lon)<1e-5);if(ep.kind==='place'&&ep.ref&&ep.ref.startsWith('m:'))return!favs.some(f=>f.text&&norm(f.text)===norm(ep.text));if(ep.kind==='place'&&ep.osm)return!favs.some(f=>isFinite(f.lat)&&Math.abs(f.lat-ep.lat)<1e-5&&Math.abs(f.lon-ep.lon)<1e-5);if(ep.kind==='text')return!favs.some(f=>f.text&&norm(f.text)===norm(ep.text));if(ep.kind==='here')return !!S.here;return false}
 function saveFav(which,name){
   const ep=S[which];if(!ep||!name.trim())return;
   const f={id:'f'+Date.now().toString(36),name:name.trim().slice(0,40)};
   if(ep.kind==='text')f.text=ep.text;
-  else if(ep.kind==='place'&&ep.osm){f.lat=ep.lat;f.lon=ep.lon}
+  else if(ep.kind==='place'&&(ep.osm||ep.pin)){f.lat=ep.lat;f.lon=ep.lon}
   else if(ep.kind==='place'&&ep.ref&&ep.ref.startsWith('m:')){f.text=ep.q}
   else if(ep.kind==='here'){if(!S.here){locate().then(()=>saveFav(which,name),e=>setMsg(e.message,true));return}f.lat=S.here.lat;f.lon=S.here.lon}
   favs.push(f);store('dd_favs',favs);
@@ -507,7 +541,7 @@ function saveFav(which,name){
 }
 $('save').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.name){S.naming=b.dataset.name;render();const i=$('nameInp');if(i){const ep=S[S.naming];if(ep&&ep.kind==='place'&&ep.osm)i.value=ep.name;i.focus();i.select()}return}
+  if(b.dataset.name){S.naming=b.dataset.name;render();const i=$('nameInp');if(i){const ep=S[S.naming];if(ep&&ep.kind==='place'&&ep.osm)i.value=ep.name;if(ep&&ep.pin)i.value='';i.focus();i.select()}return}
   if(b.dataset.ok){saveFav(S.naming,$('nameInp').value);return}
   if(b.dataset.cancel){S.naming=null;render()}
 });
@@ -579,12 +613,12 @@ function renderInfo(){
   const arr=S.mode==='arr'&&bt.fixed;
   const key=a+'>'+b;if(S.lineKey!==key){S.lineKey=key;S.line=null}
   const allLines=info.opts.flatMap(o=>(timesFor(o,day)||[]).map(x=>({o,x})));
-  const all=S.line?allLines.filter(c=>c.o.no===S.line):allLines;
+  const all=allLines;
   let cand;
   if(arr)cand=all.filter(c=>c.x+c.o.ride<=t).sort((p,q)=>q.x-p.x).slice(0,4).reverse();
   else cand=all.filter(c=>c.x>=t).sort((p,q)=>p.x-q.x);
   const first=arr?cand[cand.length-1]:cand[0];
-  const o=first?first.o:(info.opts.find(x=>x.no===S.line)||info.opts[0]);
+  const o=first?first.o:info.opts[0];
   const hasTimes=!!timesFor(o,day);
   const lastX=all.length?Math.max(...all.map(c=>c.x)):null;
   const lastC=lastX!=null?all.find(c=>c.x===lastX):null;
@@ -603,16 +637,11 @@ function renderInfo(){
   const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span>${walkLinks(o.at)}</li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol>`;
   const rest=(arr?cand.slice(0,-1):cand.slice(1)).slice(0,6);
   const next=rest.map(c=>`<div${!arr&&c.x===lastX?' class="last"':''}>${hm(c.x)}<small>${esc(c.o.no)}${bt.fixed?'':' · '+(c.x-t)+' dk'}${!arr&&c.x===lastX?' · son':''}</small></div>`).join('');
-  let chips='';
-  if(info.opts.length>1){
-    const nextOf=no=>{const c=allLines.filter(z=>z.o.no===no&&(arr?z.x+z.o.ride<=t:z.x>=t)).sort((p,q)=>arr?q.x-p.x:p.x-q.x)[0];return c?(bt.fixed?hm(c.x):(c.x-t)+' dk'):'—'};
-    chips=`<div class="lines" role="group" aria-label="Hat seç"><button type="button" data-line="" aria-pressed="${!S.line}">En yakın</button>`+info.opts.map(x=>`<button type="button" data-line="${esc(x.no)}" aria-pressed="${S.line===x.no}"><b>${esc(x.no)}</b> ${esc(nextOf(x.no))}</button>`).join('')+`</div>`;
-  }
   let others='';
   if(info.others&&info.others.length){
-    others=`<p class="sub3">Bu rotada çalışan diğer hatlar</p><div class="others">`+info.others.map(x=>`<div class="oth"><span class="ono">${esc(x.no)}</span><div><strong>${x.head?esc(x.head)+' · ':''}${esc(x.stop)}</strong><span>İn: ${esc(x.off)}${x.after?' · '+esc(x.after):''}</span>${walkLinks(x.at)}</div></div>`).join('')+`<p class="onote">Bu hatların saatleri sitede yok; ne zaman geleceklerini <b>Canlı durumu kontrol et</b> ile gör.</p></div>`;
+    others=`<details class="more"><summary>Başka otobüsler de var (${info.others.length})</summary><div class="others">`+info.others.map(x=>`<div class="oth"><span class="ono">${esc(x.no)}</span><div><strong>${x.head?esc(x.head)+' · ':''}${esc(x.stop)}</strong><span>İn: ${esc(x.off)}${x.after?' · '+esc(x.after):''}</span>${walkLinks(x.at)}</div></div>`).join('')+`<p class="onote">Bu hatların saatleri sitede yok; ne zaman geleceklerini <b>Canlı durumu kontrol et</b> ile gör.</p></div></details>`;
   }
-  $('res').innerHTML=chips+sign+lastWarn+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${arr?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'')+others+`<p class="tarife">Tarife: ${TARIFE} · ${dayLabel(day)}. Bayram ve özel günlerde saatler değişebilir.</p>`;
+  $('res').innerHTML=sign+lastWarn+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${arr?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'')+others+`<p class="tarife">Tarife: ${TARIFE} · ${dayLabel(day)}. Bayram ve özel günlerde saatler değişebilir.</p>`;
   return true;
 }
 
@@ -674,6 +703,50 @@ function applyTexts(src){
   if(map.baslik)document.title=map.baslik.replace(/\*/g,'')+' · Denizli Durak';
 }
 fetch('metinler.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{applyTexts(t);try{localStorage.setItem('dd_texts',t)}catch(e){}}).catch(()=>{try{const t=localStorage.getItem('dd_texts');if(t)applyTexts(t)}catch(e){}});
+
+/* haritadan seç (Leaflet + OpenStreetMap; ilk açılışta yüklenir) */
+let mapObj=null,mapMarker=null,mapPick=null,mapWhich='to',leafletP=null;
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  if(leafletP)return leafletP;
+  leafletP=new Promise((res,rej)=>{
+    const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';js.onload=()=>res();js.onerror=()=>{leafletP=null;rej()};document.head.appendChild(js);
+  });
+  return leafletP;
+}
+async function openMap(which){
+  mapWhich=which;mapPick=null;$('mapOk').disabled=true;$('mapLab').textContent='';
+  $('mapOv').hidden=false;document.body.classList.add('lock');
+  try{await loadLeaflet()}catch(e){$('mapLab').textContent='Harita yüklenemedi. İnternet bağlantını kontrol et.';return}
+  const cur=S[which]&&coordOf(S[which]);const start=cur||S.here||{lat:37.765,lon:29.09};
+  if(!mapObj){
+    mapObj=L.map('map',{zoomControl:true,attributionControl:true}).setView([start.lat,start.lon],cur||S.here?16:13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap katkıcıları'}).addTo(mapObj);
+    mapObj.on('click',ev=>setPin(ev.latlng.lat,ev.latlng.lng));
+  }else{mapObj.setView([start.lat,start.lon],cur||S.here?16:13)}
+  setTimeout(()=>mapObj.invalidateSize(),60);
+  if(cur)setPin(cur.lat,cur.lon);else if(mapMarker){mapMarker.remove();mapMarker=null}
+}
+function setPin(lat,lon){
+  lat=+lat.toFixed(6);lon=+lon.toFixed(6);
+  if(mapMarker)mapMarker.setLatLng([lat,lon]);else mapMarker=L.circleMarker([lat,lon],{radius:10,color:'#2B250E',weight:3,fillColor:'#F4CC4A',fillOpacity:1}).addTo(mapObj);
+  mapPick={lat,lon,name:'Haritada seçilen nokta',sub:''};$('mapOk').disabled=false;$('mapLab').textContent='Nokta işaretlendi. Adres bulunuyor…';
+  const seq=lat+','+lon;
+  fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`).then(r=>r.json()).then(j=>{
+    if(!mapPick||mapPick.lat+','+mapPick.lon!==seq)return;
+    const pr=(j.features&&j.features[0]&&j.features[0].properties)||{};
+    const where=[pr.street||pr.name,pr.district||pr.locality].filter(Boolean).join(', ');
+    if(where){mapPick.name=where+' yakını';mapPick.sub='Haritadan seçildi'}
+    $('mapLab').textContent=mapPick.name;
+  }).catch(()=>{$('mapLab').textContent='Nokta işaretlendi.'});
+}
+function closeMap(){$('mapOv').hidden=true;document.body.classList.remove('lock')}
+$('mapX').addEventListener('click',closeMap);
+$('mapOv').addEventListener('click',e=>{if(e.target===$('mapOv'))closeMap()});
+$('mapOk').addEventListener('click',()=>{if(!mapPick)return;const p=mapPick;closeMap();
+  pick(mapWhich,{kind:'place',ref:'pin:'+p.lat+','+p.lon,name:p.name,sub:p.sub||'Haritadan seçildi',lat:p.lat,lon:p.lon,pin:true})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mapOv').hidden)closeMap()});
 
 /* tanıtım penceresi */
 const intro=$('intro');let lastFocus=null;
