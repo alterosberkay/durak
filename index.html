@@ -170,6 +170,17 @@ body.lock{overflow:hidden}
 details.more{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}
 details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 15px 'Barlow Semi Condensed',sans-serif}
 details.more .others{margin:0 0 12px}
+.travel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:10px}
+.travel button{border:0;background:transparent;border-radius:10px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 14.5px Barlow,sans-serif;color:var(--mut);padding:4px 6px}
+.travel button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(60,45,0,.2)}
+.when[hidden]{display:none}
+.mv{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.mv .mapbox{height:240px;background:var(--soft)}
+.mv .sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px}
+.mv .sum b{font:800 30px/1 'Barlow Semi Condensed',sans-serif}
+.mv .sum span{color:var(--mut);font-size:14.5px}
+.mv .ld{padding:14px;color:var(--mut)}
+.mvnote{color:var(--mut);font-size:13px;margin:8px 2px 0}
 .foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
 @media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -187,6 +198,11 @@ details.more .others{margin:0 0 12px}
     </div></div></div>
 
   <section class="route" aria-label="Rota">
+    <div class="travel" id="travel" role="tablist" aria-label="Nasıl gideceksin">
+      <button type="button" role="tab" data-tr="transit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 10h14M8 21l1-3m7 3-1-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Toplu taşıma</button>
+      <button type="button" role="tab" data-tr="walk"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M11 8l-2 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Yürüyüş</button>
+      <button type="button" role="tab" data-tr="car"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="16.5" r="1.8" fill="currentColor"/><circle cx="16" cy="16.5" r="1.8" fill="currentColor"/></svg>Araba</button>
+    </div>
     <div class="rows">
       <div class="ic" aria-hidden="true"><span class="dot"></span></div>
       <div class="field" id="fFrom">
@@ -203,7 +219,7 @@ details.more .others{margin:0 0 12px}
         <div class="sug" id="sugTo" role="listbox" hidden></div>
       </div>
     </div>
-    <div class="when">
+    <div class="when" id="whenRow">
       <div class="seg" id="mode" role="group" aria-label="Zaman">
         <button type="button" data-m="now">Şimdi</button>
         <button type="button" data-m="dep">Kalkış</button>
@@ -252,7 +268,7 @@ details.more .others{margin:0 0 12px}
     <p class="lead" data-t="tanitim_giris">Denizli'de hangi otobüse, hangi duraktan binileceğini bulmak için. Kısaca:</p>
     <ol>
       <li><b data-t="adim1_baslik">Nereden ve Nereye'yi seç</b><span data-t="adim1_metin">Kutuya dokun: <i>Konumum</i>, kayıtlı yerler, son aramalar ve <i>Listeden seç</i> (mahalleler, hastaneler, okullar, AVM'ler…) çıkar. Listede yoksa yaz; Denizli'deki yerler ada göre bulunur (ör. “mackbear”). ⇅ ile iki ucu yer değiştirirsin.</span></li>
-      <li><b data-t="adim2_baslik">Zamanı seç</b><span data-t="adim2_metin"><i>Şimdi</i>, belli bir saatte <i>Kalkış</i> ya da belli bir saatte <i>Varış</i>.</span></li>
+      <li><b data-t="adim2_baslik">Nasıl gideceğini ve zamanı seç</b><span data-t="adim2_metin"><i>Şimdi</i>, belli bir saatte <i>Kalkış</i> ya da belli bir saatte <i>Varış</i>.</span></li>
       <li><b data-t="adim3_baslik">Hazır rotalarda cevap burada</b><span data-t="adim3_metin">Hasan Tekin Ada Lisesi durağı ile Forum Çamlık, Otogar ve Nüfus Müdürlüğü arasında hangi hat, otobüsün alnında ne yazması gerektiği, hangi taraftan binileceği, nerede inileceği ve sıradaki otobüsler sitede gösterilir. <i>Durağa yürü</i> ile doğru tarafa yürüme yolunu açarsın. Saatler belediyenin hafta içi ve hafta sonu tarifelerinden hesaplanır, tahminidir; son otobüse az kalınca uyarır.</span></li>
       <li><b data-t="adim4_baslik">Canlı durum için sarı buton</b><span data-t="adim4_metin"><i>Canlı rotayı göster</i>, rotayı belediyenin resmî planlayıcısında açar; oradaki <i>canlı</i> süreler otobüslerin gerçek konumundan gelir. Google ve Apple Haritalar yedek olarak durur.</span></li>
       <li><b data-t="adim5_baslik">Sık gittiğin yerleri kaydet</b><span data-t="adim5_metin">Bir yeri seçince çıkan <i>♡ kaydet</i> ile isim verip ekle. Kayıtlı yerlerini <i>başka telefona gönder</i> ile karşı tarafa yollayabilirsin.</span></li>
@@ -340,7 +356,7 @@ let favs=clean(load('dd_favs',[]));
 let recentPlaces=load('dd_recentPlaces',[]).filter(x=>x&&typeof x.name==='string'&&isFinite(x.lat)&&isFinite(x.lon)).slice(0,8);
 let recents=load('dd_recents',[]).filter(x=>typeof x==='string').slice(0,8);
 // endpoint: {kind:'here'} | {kind:'place',ref,name,lat?,lon?,text?} | {kind:'text',text}
-const S={from:load('dd_fromEP',{kind:'here'}),to:null,mode:'now',here:null,active:null,naming:null,renaming:null,confirmDel:null,shareOpen:false,line:null,lineKey:null};
+const S={from:load('dd_fromEP',{kind:'here'}),to:null,mode:'now',here:null,active:null,naming:null,renaming:null,confirmDel:null,shareOpen:false,travel:(()=>{try{const t=JSON.parse(localStorage.getItem('dd_travel'));return['transit','walk','car'].includes(t)?t:'transit'}catch(e){return'transit'}})(),line:null,lineKey:null};
 if(!S.from||!['here','place','text'].includes(S.from.kind))S.from={kind:'here'};
 
 const allPlaces=()=>[...PRESETS.map(p=>({...p,ref:'p:'+p.id,preset:true})),...favs.map(f=>({...f,ref:'f:'+f.id,sub:f.text||'Konum',preset:false}))];
@@ -615,7 +631,7 @@ function baseTime(){
 }
 function walkLinks(at){
   if(!at)return '';
-  const g=`https://www.google.com/maps/dir/?api=1&destination=${at[0]},${at[1]}&travelmode=walking`;
+  const g=`https://www.google.com/maps/dir/?api=1&destination=${at[0]},${at[1]}&travelmode=walking&dir_action=navigate`;
   const a=`https://maps.apple.com/?daddr=${at[0]},${at[1]}&dirflg=w`;
   return `<span class="walk">Durağa yürü: <a href="${g}" target="_blank" rel="noopener">Google</a> · <a href="${a}" target="_blank" rel="noopener">Apple</a></span>`;
 }
@@ -668,6 +684,8 @@ function render(){
   for(const w of ['from','to'])$(w==='from'?'fFrom':'fTo').classList.toggle('has',!!$(w).value);
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   $('dt').hidden=S.mode==='now';
+  document.querySelectorAll('#travel button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tr===S.travel));
+  $('whenRow').hidden=S.travel!=='transit';
   // kaydet
   let sv='';
   if(S.naming){sv=`<div class="namer"><input id="nameInp" type="text" maxlength="40" placeholder="Bu yere bir isim ver (örn. Okul)" aria-label="Kayıtlı yer adı"><button class="chipbtn" type="button" data-ok="1">Kaydet</button><button class="chipbtn" type="button" data-cancel="1">Vazgeç</button></div>`}
@@ -676,11 +694,19 @@ function render(){
   $('save').innerHTML=sv;if(keep!=null&&$('nameInp'))$('nameInp').value=keep;
   // butonlar
   const L=links();
-  const hasInfo=renderInfo();
+  if(S.travel!=='transit'){
+    renderMove();const sl=startLinks();
+    $('go').innerHTML=!sl?`<button class="primary" type="button" disabled style="opacity:.55">${!S.to?'Nereye gideceğini seç':'Nereden çıkacağını seç'}</button>`:
+      `<a href="${sl.app}" target="_blank" rel="noopener">Başlat · Apple Haritalar</a><div class="row2"><a href="${sl.goo}" target="_blank" rel="noopener">Başlat · Google Haritalar</a><a href="${sl.app}" target="_blank" rel="noopener">Apple Haritalar</a></div>`;
+    // ortak alt kısımlar aşağıda çizilmeye devam eder
+  }
+  const hasInfo=S.travel==='transit'?renderInfo():false;
+  if(S.travel==='transit'){
   if(!L){$('go').innerHTML=`<button class="primary" type="button" disabled style="opacity:.55">${!S.to?'Nereye gideceğini seç':'Nereden çıkacağını seç'}</button>`}
   else $('go').innerHTML=`<a href="${L.bel}" target="_blank" rel="noopener" data-k="bel">${hasInfo?'Canlı durumu kontrol et':'Canlı rotayı göster'} <span class="live"><i></i>CANLI</span></a><div class="row2"><a href="${L.goo}" target="_blank" rel="noopener" data-k="goo">Google Haritalar</a><a href="${L.app}" target="_blank" rel="noopener" data-k="app">Apple Haritalar</a></div>`;
   const bothCoord=L&&[S.from,S.to].every(ep=>coordOnly(ep)&&!ep.osm);
   if(bothCoord&&!$('msg').textContent)setMsg('Planlayıcı açılınca “Güzergah Bul”a bas.');
+  }
   // ipucu
   // yerler
   const ps=allPlaces();
@@ -721,6 +747,70 @@ function applyTexts(src){
   if(map.baslik)document.title=map.baslik.replace(/\*/g,'')+' · Denizli Durak';
 }
 fetch('metinler.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{applyTexts(t);try{localStorage.setItem('dd_texts',t)}catch(e){}}).catch(()=>{try{const t=localStorage.getItem('dd_texts');if(t)applyTexts(t)}catch(e){}});
+
+/* yürüyüş ve araba: rota bu sitede hesaplanır (OSRM, routing.openstreetmap.de; OpenStreetMap verisi) */
+const MV={key:null,status:'idle',data:null,err:''};let mvMap=null,mvLayer=null;
+async function coordsFor(ep,role){
+  if(!ep)return null;
+  if(isHome(ep)){const h=HOME_STOP[role];return{lat:h.lat,lon:h.lon}}
+  if(ep.kind==='here')return await locate();
+  const c=coordOf(ep);if(c)return c;
+  const t=ep.kind==='place'?(ep.q||ep.text||ep.name):ep.text;if(!t)return null;
+  const res=await photonQ(t);return res[0]?{lat:res[0].lat,lon:res[0].lon}:null;
+}
+function mvKey(){const k=ep=>ep?(ep.kind+':'+(ep.ref||'')+':'+(ep.text||ep.name||'')+':'+(ep.kind==='here'&&S.here?S.here.lat+','+S.here.lon:'')):'';return S.travel+'|'+k(S.from)+'|'+k(S.to)}
+async function computeMove(){
+  const key=mvKey();if(MV.key===key&&MV.status!=='idle')return;
+  Object.assign(MV,{key,status:'loading',data:null,err:''});
+  try{
+    const [a,b]=await Promise.all([coordsFor(S.from,'from'),coordsFor(S.to,'to')]);
+    if(MV.key!==key)return;
+    if(!a||!b)throw new Error('Yerlerden birinin konumu bulunamadı. Listeden ya da haritadan seçmeyi dene.');
+    const prof=S.travel==='walk'?'foot':'car';
+    const r=await fetch(`https://routing.openstreetmap.de/routed-${prof}/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`);
+    if(!r.ok)throw new Error('Rota servisi şu an yanıt vermiyor.');
+    const j=await r.json();const rt=j.routes&&j.routes[0];if(!rt)throw new Error('Bu iki nokta arasında rota bulunamadı.');
+    if(MV.key!==key)return;
+    Object.assign(MV,{status:'ok',data:{a,b,km:rt.distance/1000,min:rt.duration/60,line:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});
+  }catch(e){if(MV.key!==key)return;Object.assign(MV,{status:'err',err:e.message||'Rota hesaplanamadı.'})}
+  render();
+}
+function fmtKm(km){return km<1?Math.round(km*1000)+' m':km.toFixed(1).replace('.',',')+' km'}
+function fmtMin(m){m=Math.max(1,Math.round(m));return m<60?m+' dk':Math.floor(m/60)+' sa '+(m%60)+' dk'}
+function renderMove(){
+  if(!S.from||!S.to){$('res').innerHTML='';return}
+  if(MV.key!==mvKey()){computeMove()}
+  const walk=S.travel==='walk';
+  if(MV.status==='loading'||MV.key!==mvKey()){$('res').innerHTML=`<div class="mv"><div class="ld">Rota hesaplanıyor…</div></div>`;return}
+  if(MV.status==='err'){$('res').innerHTML=`<div class="mv"><div class="ld">${esc(MV.err)}</div></div>`;return}
+  const d=MV.data;
+  const have=$('mvMap');
+  if(!have)$('res').innerHTML=`<div class="mv"><div class="mapbox" id="mvMap"></div><div class="sum"><b>${fmtMin(d.min)}</b><span>${fmtKm(d.km)} · ${walk?'yürüyerek':'arabayla, trafiksiz tahmini'}</span></div></div><p class="mvnote">${walk?'Yürüme süresi ortalama hıza göre.':'Süre trafiği hesaba katmaz; Başlat ile açılan uygulama trafiğe göre günceller.'} Rota: OpenStreetMap.</p>`;
+  loadLeaflet().then(()=>{
+    const el=$('mvMap');if(!el)return;
+    if(!mvMap||mvMap.getContainer()!==el){if(mvMap){try{mvMap.remove()}catch(e){}}mvMap=L.map(el,{zoomControl:false,attributionControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mvMap);mvLayer=null}
+    if(mvLayer)mvLayer.remove();
+    mvLayer=L.layerGroup([
+      L.polyline(d.line,{color:'#2B250E',weight:7,opacity:.85}),
+      L.polyline(d.line,{color:walk?'#F4CC4A':'#E0A400',weight:4}),
+      L.circleMarker([d.a.lat,d.a.lon],{radius:7,color:'#2B250E',weight:3,fillColor:'#fff',fillOpacity:1}),
+      L.circleMarker([d.b.lat,d.b.lon],{radius:8,color:'#2B250E',weight:3,fillColor:'#E0A400',fillOpacity:1})
+    ]).addTo(mvMap);
+    mvMap.invalidateSize();mvMap.fitBounds(L.latLngBounds(d.line),{padding:[24,24]});
+  }).catch(()=>{const el=$('mvMap');if(el)el.innerHTML='<div class="ld">Harita yüklenemedi.</div>'});
+}
+function startLinks(){
+  if(!S.from||!S.to)return null;
+  const walk=S.travel==='walk';
+  const d=MV.status==='ok'&&MV.key===mvKey()?MV.data:null;
+  const pt=(ep,role,c)=>c?`${c.lat},${c.lon}`:gParam(ep,role);
+  const fromHere=S.from.kind==='here';
+  const o=fromHere?'':pt(S.from,'from',d&&d.a),dst=pt(S.to,'to',d&&d.b);
+  const goo=`https://www.google.com/maps/dir/?api=1${o?'&origin='+o:''}&destination=${dst}&travelmode=${walk?'walking':'driving'}&dir_action=navigate`;
+  const app=`https://maps.apple.com/?${o?'saddr='+o+'&':''}daddr=${dst}&dirflg=${walk?'w':'d'}`;
+  return{goo,app};
+}
+$('travel').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;S.travel=b.dataset.tr;try{localStorage.setItem('dd_travel',JSON.stringify(S.travel))}catch(er){}setMsg('');render()});
 
 /* haritadan seç (Leaflet + OpenStreetMap; ilk açılışta yüklenir) */
 let mapObj=null,mapMarker=null,mapPick=null,mapWhich='to',leafletP=null;

@@ -27,6 +27,7 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 - **Listeden seç:** Kutuya dokununca kategoriler çıkar: Mahalleler (Pamukkale 61, Merkezefendi 50; Vikipedi listesi, sitede gömülü), Hastane ve sağlık, Üniversite ve okul, Kamu kurumları, AVM ve çarşı, Ulaşım, Park ve gezi, Kafe ve restoran, Otel ve yurt. Kategori listeleri ilk açılışta OpenStreetMap/Nominatim'den çekilir (kategori başına birkaç saniye, sorgular arası 1 sn), sonra 30 gün telefonda saklanır. Liste, kutuya yazılanla süzülür. Kategori başına sorgu başına en fazla 50 sonuç geldiği için listeler her yeri kapsamaz; olmayan yer için yazarak arama kullanılır.
 - **Daha akıllı arama:** Yazılan metnin tamamı bulunamazsa kelimeler tek tek aranır; diğer kelimeleri adresinde geçen sonuçlar öne alınır, "Yakın eşleşme" diye işaretlenir (ör. "çamlık mackbear" → MackBear Cofee Co, Kınıklı).
 - **Haritadan seç:** Kutu açılınca Konumum'un altındaki seçenek. Leaflet + OpenStreetMap haritasında dokunulan nokta hedef/başlangıç olur, adı Photon ile bulunur ("… yakını"). Belediye planlayıcısı en yakın durağı ve yürüme yolunu kendisi hesaplar. Nokta favorilere kaydedilebilir. Konumum + haritadan nokta seçilirse iki uç da koordinat olduğu için planlayıcıda "Güzergah Bul"a basmak gerekir.
+- **Yürüyüş ve Araba:** Rota kartının üstünde Toplu taşıma / Yürüyüş / Araba sekmeleri (seçim telefonda hatırlanır). Yürüyüş ve arabada rota bu sitede hesaplanır: OSRM (routing.openstreetmap.de, `routed-foot` / `routed-car`), harita Leaflet + OpenStreetMap. Kartta rota çizgisi, süre ve mesafe; araba süresi trafiksiz tahmindir. **Başlat** butonları Apple Haritalar'ı (dirflg=w/d) ve Google Haritalar'ı (dir_action=navigate) yol tarifi modunda açar. Yazılan ama haritada yeri seçilmemiş uçlar için konum Photon ile bulunur. Hasan Tekin Ada için çıkışta 1665, varışta 1666 durağının konumu kullanılır.
 - **Zaman:** Şimdi, Kalkış saati veya Varış saati. Saat yalnızca belediye planlayıcısına iletilir; Google/Apple bağlantıları saat almıyor.
 - **Kayıtlı yerler:** 4 hazır yer (Hasan Tekin Ada Lisesi durağı, Forum Çamlık, Otogar, Pamukkale Nüfus Müdürlüğü) + kullanıcının isim verdiği favoriler. Favoriler, son aramalar ve son "Nereden" seçimi telefonun tarayıcısında (localStorage) tutulur.
 - **Favorileri paylaş / Kod ile ekle:** "Kayıtlı yerlerimi başka telefona gönder" bir bağlantı üretir (`#fav=…`). iPhone'da ana ekrana eklenen site Safari'den ayrı bir hafıza kullandığı için bağlantıyı Safari'de açmak yerleri ana ekran uygulamasına eklemez; bağlantı uygulamanın içinde, Kayıtlı yerler altındaki **Kod ile ekle** kutusuna yapıştırılır. Safari'de açılırsa yine "Ekle" sorusu çıkar (Safari'deki kopyaya ekler).
@@ -57,6 +58,7 @@ Ekrandaki yazılar (başlık, imza satırı, Kayıtlı yerler başlığı, açı
 - [x] Son otobüs uyarısı
 - [x] Kartta diğer hatlar listesi (kapalı bölüm); hat seçme düğmeleri kullanıcı isteğiyle kaldırıldı
 - [x] Haritadan seç, kelime kelime arama
+- [x] Yürüyüş ve araba modu, Başlat (Apple / Google yol tarifi)
 - [ ] 340, 120, 300, 110, 450 için site içi saatler
 - [ ] Yeni hazır rotalar (kullanıcıdan bilgi bekleniyor)
 

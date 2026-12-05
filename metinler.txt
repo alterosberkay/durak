@@ -34,10 +34,10 @@ adim1_baslik: Nereden ve Nereye'yi seç
 adim1_metin: Kutuya dokun: *Konumum*, kayıtlı yerler, son aramalar ve *Listeden seç* (mahalleler, hastaneler, okullar, AVM'ler…) çıkar. Listede yoksa yaz; Denizli'deki yerler ada göre bulunur (ör. “mackbear”). ⇅ ile iki ucu yer değiştirirsin.
 
 # Açılış penceresi: 2. adımın başlığı
-adim2_baslik: Zamanı Seç
+adim2_baslik: Nasıl Gideceğini ve Zamanı Seç
 
 # Açılış penceresi: 2. adımın açıklaması
-adim2_metin: *Şimdi*, belli bir saatte *Kalkış* ya da belli bir saatte *Varış*.
+adim2_metin: Üstten *Toplu taşıma*, *Yürüyüş* ya da *Araba*. Yürüyüş ve arabada rota haritada çizilir, *Başlat* ile Apple veya Google Haritalar sesli yol tarifine geçer. Toplu taşımada zamanı seç: *Şimdi*, belli bir saatte *Kalkış* ya da *Varış*.
 
 # Açılış penceresi: 3. adımın başlığı
 adim3_baslik: Hazır rotalarda cevap burada
