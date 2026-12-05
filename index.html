@@ -180,6 +180,15 @@ details.more .others{margin:0 0 12px}
 .mv .sum b{font:800 30px/1 'Barlow Semi Condensed',sans-serif}
 .mv .sum span{color:var(--mut);font-size:14.5px}
 .mv .ld{padding:14px;color:var(--mut)}
+.tleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 14px 4px;font-size:15px}
+.tleg .lg{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.tleg .lg i{display:inline-block;width:18px;height:0;border-top:4px dashed #6B6250}
+.tleg .lg.bus i{border-top:5px solid #E0A400}
+.tleg .ar{color:var(--mut)}
+.ttot{padding:4px 14px 12px;color:var(--mut);font-size:14.5px}
+.ttot b{color:var(--ink)}
+.tmv{margin:12px 0 4px}
+.tmtip{font:700 12px Barlow,sans-serif;padding:1px 6px}
 .mvnote{color:var(--mut);font-size:13px;margin:8px 2px 0}
 .foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.45}
 @media(max-width:360px){.places{grid-template-columns:minmax(0,1fr)}}
@@ -295,7 +304,7 @@ const O150we=['06:30','07:45','10:10','12:10','14:10','16:10','18:10'];
 const TARIFE='Aralık 2026';
 /* Durak geçişleri belediyenin hat tarifelerinden (ulasim.denizli.bel.tr/hat/…, Aralık 2026) hesaplandı; tahminidir.
    wd: hafta içi, we: cumartesi ve pazar (bu hatlarda iki gün aynı). Bayram/tatil tarifeleri dahil değil. */
-const ST={f103:[37.752648,29.091814],p731:[37.743306,29.103431],h1665:[37.746571,29.105048],f118:[37.753015,29.091606],o708:[37.785724,29.090412],h148:[37.747644,29.105137],m14:[37.778606,29.085048]};
+const ST={f103:[37.752648,29.091814],p731:[37.743306,29.103431],h1665:[37.746571,29.105048],f118:[37.753015,29.091606],o708:[37.785724,29.090412],h148:[37.747644,29.105137],m14:[37.778606,29.085048],mb:[37.777429,29.085162],h1666:[37.746713,29.104701]};
 const INFO={
  'durak>forum':{opts:[
    {no:'180',head:'ADALET AKM',stop:'Hasan Tekin Ada Lisesi (1665)',at:ST.h1665,side:'Durağın şehir merkezine giden tarafı',off:'Forum Çamlık',ride:6,after:'AVM\'ye ~280 m yürü',times:{wd:every('06:00','23:30',30,2),we:every('06:00','23:30',30,2)}},
@@ -331,6 +340,9 @@ const INFO={
    alt:'Alternatif: aynı duraktan ÜNİVERSİTE yazan 320, Yaptırma ve Yaşatma İlkokulu\'nda in.',
    warn:'190\'ın iki yönü de aynı numarayla geçer; alın yazısında YENİYOL olmalı.'}
 };
+/* inilecek durakların konumu (haritadaki çizim için) */
+const OFF={'durak>forum':ST.f103,'forum>durak':ST.h1666,'durak>otogar':ST.o708,'otogar>durak':ST.h1666,'durak>nufus':ST.mb,'nufus>durak':ST.h148};
+for(const k in OFF)INFO[k].opts.forEach(o=>o.offAt=OFF[k]);
 const dayKind=d=>{const g=d.getDay();return g===0?'sun':g===6?'sat':'wd'};
 const timesFor=(o,d)=>!o.times?null:(dayKind(d)==='wd'?o.times.wd:o.times.we);
 const freqFor=(o,d)=>!o.freq?'':o.freq[dayKind(d)]||o.freq.wd;
@@ -635,6 +647,68 @@ function walkLinks(at){
   const a=`https://maps.apple.com/?daddr=${at[0]},${at[1]}&dirflg=w`;
   return `<span class="walk">Durağa yürü: <a href="${g}" target="_blank" rel="noopener">Google</a> · <a href="${a}" target="_blank" rel="noopener">Apple</a></span>`;
 }
+/* toplu taşıma haritası: yürüme (OSRM yaya) + otobüsün yolu (duraklar arası, yaklaşık) + yürüme */
+const TM={key:null,status:'idle',data:null,drawn:null,depart:null};let tmEl=null,tmMap=null,tmLayer=null;
+async function osrm(prof,a,b){
+  const r=await fetch(`https://routing.openstreetmap.de/routed-${prof}/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`);
+  if(!r.ok)throw new Error('rota');const j=await r.json();const rt=j.routes&&j.routes[0];if(!rt)throw new Error('rota');
+  return{km:rt.distance/1000,min:rt.duration/60,line:rt.geometry.coordinates.map(c=>[c[1],c[0]])};
+}
+async function legOf(x,y,prof){
+  if(!x||!y||distM(x,y)<40)return null;
+  try{return await osrm(prof,x,y)}catch(e){const km=distM(x,y)/1000;return{km,min:km/4.5*60,line:[[x.lat,x.lon],[y.lat,y.lon]]}}
+}
+async function computeTransit(key,o){
+  Object.assign(TM,{key,status:'loading',data:null,drawn:null});
+  const P=a=>({lat:a[0],lon:a[1]});
+  const [A,B]=await Promise.all([coordsFor(S.from,'from').catch(()=>null),coordsFor(S.to,'to').catch(()=>null)]);
+  const s1=P(o.at),s2=P(o.offAt);
+  const [w1,bus,w2]=await Promise.all([legOf(A,s1,'foot'),legOf(s1,s2,'car'),legOf(s2,B,'foot')]);
+  if(TM.key!==key)return;
+  Object.assign(TM,{status:bus?'ok':'err',data:{A,B,s1,s2,w1,bus,w2,o}});
+  drawTransit();
+}
+function drawTransit(){
+  if(!tmEl||!document.body.contains(tmEl))return;
+  const d=TM.data;
+  if(TM.status!=='ok'||!d){tmEl.querySelector('.tleg').innerHTML=TM.status==='err'?'Harita çizilemedi.':'Harita hazırlanıyor…';tmEl.querySelector('.ttot').innerHTML='';return}
+  const wm=l=>l?Math.max(1,Math.round(l.min)):0;
+  const w1=wm(d.w1),w2=wm(d.w2),tot=w1+d.o.ride+w2;
+  const parts=[];
+  if(w1)parts.push(`<span class="lg"><i></i>${w1} dk yürü</span>`);
+  parts.push(`<span class="lg bus"><i></i>${esc(d.o.no)} · ~${d.o.ride} dk</span>`);
+  if(w2)parts.push(`<span class="lg"><i></i>${w2} dk yürü</span>`);
+  tmEl.querySelector('.tleg').innerHTML=parts.join('<span class="ar">›</span>');
+  const dep=TM.depart!=null&&w1?`${TM.depart.label} <b>${hm(TM.depart.x-w1-1)}</b>'de yola çık · `:'';
+  tmEl.querySelector('.ttot').innerHTML=`${dep}Toplam ~<b>${fmtMin(tot)}</b> + durakta bekleme. Otobüsün yolu yaklaşık çizildi.`;
+  if(TM.drawn===TM.key&&tmMap){tmMap.invalidateSize();return}
+  loadLeaflet().then(()=>{
+    const el=tmEl.querySelector('.mapbox');if(!document.body.contains(el))return;
+    if(!tmMap){tmMap=L.map(el,{zoomControl:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(tmMap)}
+    if(tmLayer)tmLayer.remove();
+    const walk=l=>l?[L.polyline(l.line,{color:'#6B6250',weight:4,dashArray:'2 8',lineCap:'round'})]:[];
+    const stop=(c,t)=>L.circleMarker([c.lat,c.lon],{radius:7,color:'#2B250E',weight:3,fillColor:'#F4CC4A',fillOpacity:1}).bindTooltip(t,{permanent:true,direction:'top',offset:[0,-8],className:'tmtip'});
+    const ls=[...walk(d.w1),...walk(d.w2),
+      L.polyline(d.bus.line,{color:'#2B250E',weight:8,opacity:.85}),L.polyline(d.bus.line,{color:'#E0A400',weight:5}),
+      stop(d.s1,'Bin'),stop(d.s2,'İn')];
+    if(d.A&&d.w1)ls.push(L.circleMarker([d.A.lat,d.A.lon],{radius:6,color:'#2B250E',weight:3,fillColor:'#fff',fillOpacity:1}));
+    if(d.B&&d.w2)ls.push(L.circleMarker([d.B.lat,d.B.lon],{radius:7,color:'#2B250E',weight:3,fillColor:'#2B250E',fillOpacity:1}));
+    tmLayer=L.featureGroup(ls).addTo(tmMap);
+    tmMap.invalidateSize();tmMap.fitBounds(tmLayer.getBounds(),{padding:[28,28]});
+    TM.drawn=TM.key;
+  }).catch(()=>{TM.status='err';drawTransit()});
+}
+function placeTransitMap(o,first,arr,bt){
+  const slot=$('tmSlot');if(!slot)return;
+  if(!o.at||!o.offAt){slot.remove();return}
+  if(!tmEl){tmEl=document.createElement('div');tmEl.className='mv tmv';tmEl.innerHTML='<div class="mapbox"></div><div class="tleg"></div><div class="ttot"></div>'}
+  slot.replaceWith(tmEl);
+  TM.depart=first&&!arr?{x:first.x,label:bt.fixed?'O sefere yetişmek için':'Bu otobüse yetişmek için'}:null;
+  const k=ep=>ep?(ep.kind+':'+(ep.ref||'')+':'+(ep.text||ep.name||'')+':'+(ep.kind==='here'&&S.here?S.here.lat+','+S.here.lon:'')):'';
+  const key=o.no+'|'+o.at+'|'+o.offAt+'|'+k(S.from)+'|'+k(S.to);
+  if(TM.key!==key)computeTransit(key,o);
+  drawTransit();
+}
 function renderInfo(){
   const a=presetId(S.from),b=presetId(S.to);
   const info=a&&b?INFO[a+'>'+b]:null;
@@ -668,7 +742,7 @@ function renderInfo(){
   // son otobüs uyarısı: şimdi modunda, son sefere 90 dk'dan az kaldıysa
   let lastWarn='';
   if(!arr&&first&&lastC&&first.x!==lastX&&lastX-t<=90)lastWarn=`<div class="tip"><b>Son otobüse az kaldı</b><p>${bt.fixed?'O gün':'Bugün'} bu rotadaki son sefer ${hm(lastX)} (${esc(lastC.o.no)} · ${esc(lastC.o.head)}). Kaçırırsan canlı rotadan başka hatlara bak.</p></div>`;
-  const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span>${walkLinks(o.at)}</li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol>`;
+  const steps=`<ol class="steps"><li><strong>Durak: ${esc(o.stop)}</strong><span>${esc(o.side)}</span>${walkLinks(o.at)}</li><li class="bus"><strong>${esc(o.no)} · ${esc(o.head)}</strong><span>~${o.ride} dk yolculuk</span></li><li><strong>İn: ${esc(o.off)}</strong>${o.after?`<span>${esc(o.after)}</span>`:''}</li></ol><div id="tmSlot"></div>`;
   const rest=(arr?cand.slice(0,-1):cand.slice(1)).slice(0,6);
   const next=rest.map(c=>`<div${!arr&&c.x===lastX?' class="last"':''}>${hm(c.x)}<small>${esc(c.o.no)}${bt.fixed?'':' · '+(c.x-t)+' dk'}${!arr&&c.x===lastX?' · son':''}</small></div>`).join('');
   let others='';
@@ -676,6 +750,7 @@ function renderInfo(){
     others=`<details class="more"><summary>Başka otobüsler de var (${info.others.length})</summary><div class="others">`+info.others.map(x=>`<div class="oth"><span class="ono">${esc(x.no)}</span><div><strong>${x.head?esc(x.head)+' · ':''}${esc(x.stop)}</strong><span>İn: ${esc(x.off)}${x.after?' · '+esc(x.after):''}</span>${walkLinks(x.at)}</div></div>`).join('')+`<p class="onote">Bu hatların saatleri sitede yok; ne zaman geleceklerini <b>Canlı durumu kontrol et</b> ile gör.</p></div></details>`;
   }
   $('res').innerHTML=sign+lastWarn+steps+`<div class="tip"><b>Dikkat</b><p>${esc(info.warn)}</p></div>`+(info.alt?`<div class="alt">${esc(info.alt)}</div>`:'')+(next?`<p class="sub3">${arr?'Daha erken seferler':'Sonraki geçişler'}</p><div class="times">${next}</div>`:'')+others+`<p class="tarife">Tarife: ${TARIFE} · ${dayLabel(day)}. Bayram ve özel günlerde saatler değişebilir.</p>`;
+  placeTransitMap(o,first,arr,bt);
   return true;
 }
 
