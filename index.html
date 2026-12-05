@@ -222,6 +222,13 @@ details.more .others{margin:0 0 12px}
   <h2 data-t="kayitli_baslik">Kayıtlı yerler</h2>
   <div class="places" id="places"></div>
   <div class="share" id="share"></div>
+  <div class="share" id="pasteBox">
+    <button class="chipbtn" type="button" id="pasteOpen">＋ Kod ile ekle</button>
+    <div id="pasteForm" hidden>
+      <p class="hint">Başka bir telefondan gelen kayıtlı yer bağlantısını buraya yapıştır.</p>
+      <div class="namer"><input id="pasteInp" type="text" inputmode="url" autocomplete="off" placeholder="Bağlantıyı yapıştır" aria-label="Kayıtlı yer bağlantısı"><button class="chipbtn" type="button" id="pasteGo">Ekle</button></div>
+    </div>
+  </div>
 
   <h2 id="recentH" hidden>Son aramalar</h2>
   <div class="recent" id="recent"></div>
@@ -571,16 +578,25 @@ $('share').addEventListener('click',async e=>{
   if(b.dataset.s==='open'){S.shareOpen=!S.shareOpen;render();return}
   if(b.dataset.s==='copy'){const url=$('shareUrl').textContent;try{await navigator.clipboard.writeText(url);b.textContent='Kopyalandı'}catch(er){b.textContent='Bağlantıyı elle kopyala'}}
 });
+$('pasteOpen').addEventListener('click',()=>{const f=$('pasteForm');f.hidden=!f.hidden;if(!f.hidden)$('pasteInp').focus()});
+function pasteGo(){const v=$('pasteInp').value.trim();const m=v.match(/fav=([A-Za-z0-9_-]+)/)||v.match(/^([A-Za-z0-9_-]{8,})$/);if(!m){setMsg('Bu bir kayıtlı yer bağlantısına benzemiyor.',true);return}$('pasteInp').value='';$('pasteForm').hidden=true;importCode(m[1],false)}
+$('pasteGo').addEventListener('click',pasteGo);
+$('pasteInp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pasteGo()}});
 function checkImport(){
   const m=location.hash.match(/^#fav=([A-Za-z0-9_-]+)$/);if(!m)return;
-  let inc=[];try{inc=clean(JSON.parse(b64d(m[1])))}catch(e){}
+  importCode(m[1],true);
+}
+function importCode(code,fromHash){
+  let inc=[];try{inc=clean(JSON.parse(b64d(code)))}catch(e){}
+  if(!fromHash&&!inc.length){setMsg('Bu bağlantıda kayıtlı yer bulunamadı. Tamamını kopyaladığından emin ol.',true);return}
   const fresh=inc.filter(x=>!favs.some(f=>norm(f.name)===norm(x.name)));
   const ban=$('importBanner');
-  const clear=()=>{ban.innerHTML='';history.replaceState(null,'',location.pathname)};
-  if(!fresh.length){clear();return}
+  const clear=()=>{ban.innerHTML='';if(fromHash)history.replaceState(null,'',location.pathname)};
+  if(!fresh.length){clear();if(!fromHash)setMsg('Bu yerler zaten kayıtlı.');return}
   ban.innerHTML=`<div class="banner">Bu bağlantıda ${fresh.length} kayıtlı yer var: <b></b><div class="b"><button type="button" id="impYes">Ekle</button><button type="button" class="no" id="impNo">Ekleme</button></div></div>`;
   ban.querySelector('b').textContent=fresh.map(f=>f.name).join(', ');
-  $('impYes').onclick=()=>{favs=[...favs,...fresh.map(f=>({...f,id:'f'+Math.random().toString(36).slice(2,8)}))];store('dd_favs',favs);clear();render()};
+  $('impYes').onclick=()=>{favs=[...favs,...fresh.map(f=>({...f,id:'f'+Math.random().toString(36).slice(2,8)}))];store('dd_favs',favs);clear();setMsg(fresh.map(f=>f.name).join(', ')+' kayıtlı yerlere eklendi.');render()};
+  ban.scrollIntoView({behavior:'smooth',block:'start'});
   $('impNo').onclick=clear;
 }
 
@@ -676,7 +692,7 @@ function render(){
   // paylaş
   if(favs.length){
     const url=location.origin+location.pathname+'#fav='+b64e(JSON.stringify(favs.map(f=>({name:f.name,text:f.text,lat:f.lat,lon:f.lon}))));
-    $('share').innerHTML=`<button class="chipbtn" type="button" data-s="open">${S.shareOpen?'Paylaşımı kapat':'Kayıtlı yerlerimi başka telefona gönder'}</button>`+(S.shareOpen?`<code id="shareUrl"></code><button class="chipbtn" type="button" data-s="copy">Bağlantıyı kopyala</button>`:'');
+    $('share').innerHTML=`<button class="chipbtn" type="button" data-s="open">${S.shareOpen?'Paylaşımı kapat':'Kayıtlı yerlerimi başka telefona gönder'}</button>`+(S.shareOpen?`<code id="shareUrl"></code><button class="chipbtn" type="button" data-s="copy">Bağlantıyı kopyala</button><p class="hint">Karşı taraf siteyi ana ekrandan kullanıyorsa bağlantıyı kopyalayıp uygulamada <b>Kod ile ekle</b>'ye yapıştırsın.</p>`:'');
     if(S.shareOpen)$('shareUrl').textContent=url;
   }else $('share').innerHTML='';
   // son aramalar
